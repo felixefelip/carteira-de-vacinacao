@@ -36,14 +36,19 @@ jobs:
       - name: Checkout local gems
         working-directory: ..
         run: |
-          git clone --depth 1 --branch master https://github.com/felixefelip/steep.git steep
-          git clone --depth 1 --branch main https://github.com/felixefelip/rbs_infer.git rbs_infer
-          git clone --depth 1 --branch rbs_infer https://github.com/felixefelip/rbs_rails.git rbs_rails
+          clone() {
+            git init -q "$1"
+            git -C "$1" fetch -q --depth 1 "https://github.com/felixefelip/$1.git" "$2"
+            git -C "$1" checkout -q FETCH_HEAD
+          }
+          clone steep 271950e4975e6763129c4fc634e28118ac187a79
+          clone rbs_infer af0ef5e0189172c8c8ce892a16eaa70be579e814
+          clone rbs_rails ae06b1256f151c0aec4a2655dffb6b3a331acbeb
       # Add or replace dependency steps here
       - name: Install Ruby and gems
         uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
+      - name: Install gems
+        run: bundle install --jobs 4
       # Add or replace database setup steps here
       - name: Set up database schema
         run: bin/rails db:schema:load
