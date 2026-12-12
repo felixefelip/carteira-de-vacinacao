@@ -4,6 +4,7 @@ RSpec.describe Prescricao, type: :model do
   describe 'associations' do
     it { should belong_to(:consulta).required }
     it { should belong_to(:medicamento).required }
+    it { should belong_to(:documento).optional }
   end
 
   describe 'validations' do
@@ -19,6 +20,36 @@ RSpec.describe Prescricao, type: :model do
 
       expect(prescricao).to be_invalid
       expect(prescricao.errors[:termino_em]).to include('não pode ser anterior ao início do tratamento')
+    end
+  end
+
+  describe 'vínculos', :aggregate_failures do
+    let(:receita) { FactoryBot.create(:documento, :com_consulta) }
+
+    it 'aceita várias prescrições na receita da consulta' do
+      FactoryBot.create_list(:prescricao, 2, consulta: receita.consulta, documento: receita)
+
+      expect(receita.prescricoes.count).to eq(2)
+    end
+
+    it 'recusa uma receita de outra consulta' do
+      prescricao = FactoryBot.build(:prescricao, documento: receita)
+
+      expect(prescricao).to be_invalid
+      expect(prescricao.errors[:documento]).to include('precisa ser uma receita desta consulta')
+    end
+
+    it 'recusa um documento que não é receita' do
+      exame = FactoryBot.create(:documento, :com_consulta, tipo: :exame)
+
+      expect(FactoryBot.build(:prescricao, consulta: exame.consulta, documento: exame)).to be_invalid
+    end
+
+    it 'recusa um medicamento de outra conta' do
+      prescricao = FactoryBot.build(:prescricao, medicamento: FactoryBot.create(:medicamento))
+
+      expect(prescricao).to be_invalid
+      expect(prescricao.errors[:medicamento]).to include('precisa pertencer à mesma conta')
     end
   end
 

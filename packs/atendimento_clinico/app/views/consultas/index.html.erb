@@ -20,7 +20,7 @@
         <th scope="col">Data e horário</th>
         <th scope="col">Atendimento</th>
         <th scope="col">Registro clínico</th>
-        <th scope="col">Anexos</th>
+        <th scope="col">Documentos</th>
         <th scope="col"><span class="sr-only">Ações</span></th>
       </tr>
     </thead>
@@ -61,10 +61,11 @@
           </td>
 
           <td>
-            <% if consulta.anexos.attached? %>
+            <% documentos = consulta.todos_os_documentos %>
+            <% if documentos.any? %>
               <div class="space-y-1">
-                <% consulta.anexos.each do |anexo| %>
-                  <%= link_to anexo.filename, rails_blob_path(anexo, disposition: 'attachment'), class: "link block" %>
+                <% documentos.each do |documento| %>
+                  <%= link_to identificacao_do_documento(documento), documento_path(documento), class: "link block" %>
                 <% end %>
               </div>
             <% else %>

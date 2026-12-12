@@ -39,6 +39,7 @@ describe 'Gerenciando cadastros clínicos', type: :feature do
     click_link 'Cadastrar especialidade'
     fill_in 'Nome', with: 'Cardiologia'
     click_button 'Criar Especialidade'
+    expect(page).to have_css('tr', text: 'Cardiologia Da sua conta')
   end
 
   def cadastra_profissional

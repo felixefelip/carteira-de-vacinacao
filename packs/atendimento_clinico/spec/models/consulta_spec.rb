@@ -8,6 +8,7 @@ RSpec.describe Consulta, type: :model do
     it { should belong_to(:profissional).optional }
     it { should belong_to(:estabelecimento).optional }
     it { should have_many(:prescricoes).dependent(:destroy) }
+    it { should have_many(:documentos).dependent(:nullify) }
   end
 
   it 'usa a especialidade do profissional selecionado' do
@@ -23,6 +24,18 @@ RSpec.describe Consulta, type: :model do
   describe 'validations' do
     it { should validate_presence_of(:motivo) }
     it { should validate_presence_of(:realizada_em) }
+
+    it 'recusa profissional e estabelecimento de outra conta', :aggregate_failures do
+      consulta = FactoryBot.build(
+        :consulta,
+        profissional: FactoryBot.create(:profissional),
+        estabelecimento: FactoryBot.create(:estabelecimento),
+      )
+
+      expect(consulta).to be_invalid
+      expect(consulta.errors[:profissional]).to include('precisa pertencer à mesma conta')
+      expect(consulta.errors[:estabelecimento]).to include('precisa pertencer à mesma conta')
+    end
 
     it 'aceita somente um registro por agendamento', :aggregate_failures do
       agendamento = FactoryBot.create(:agendamento)
@@ -44,6 +57,15 @@ RSpec.describe Consulta, type: :model do
       expect(consulta).to be_invalid
       expect(consulta.errors[:agendamento]).to include('precisa pertencer à mesma pessoa')
     end
+  end
+
+  it 'reúne os próprios documentos e os do agendamento' do
+    agendamento = FactoryBot.create(:agendamento)
+    consulta = FactoryBot.create(:consulta, pessoa: agendamento.pessoa, agendamento:)
+    do_agendamento = FactoryBot.create(:documento, pessoa: agendamento.pessoa, agendamento:, tipo: :agendamento)
+    da_consulta = FactoryBot.create(:documento, pessoa: agendamento.pessoa, consulta:)
+
+    expect(consulta.todos_os_documentos).to contain_exactly(da_consulta, do_agendamento)
   end
 
   it 'marca o agendamento vinculado como realizado ao ser registrada' do

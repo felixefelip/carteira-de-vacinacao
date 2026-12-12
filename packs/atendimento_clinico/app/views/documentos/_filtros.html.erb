@@ -1,0 +1,39 @@
+<section class="mb-6 border-y border-paper-line py-4" aria-labelledby="titulo-dos-filtros">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 id="titulo-dos-filtros" class="text-sm font-semibold text-brand-900">Filtrar resultados</h2>
+      <p class="mt-0.5 text-xs text-slate-500">Combine os campos para encontrar um documento.</p>
+    </div>
+
+    <% if filtros_ativos %>
+      <%= link_to 'Limpar filtros', documentos_path, class: "link-muted text-sm" %>
+    <% end %>
+  </div>
+
+  <%= form_with scope: :filtro, url: documentos_path, method: :get, class: "grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4" do |form| %>
+    <div class="form-field">
+      <%= form.label :tipo, 'Tipo', class: "form-label" %>
+      <%= form.select :tipo,
+                      options_for_select(opcoes_de_tipo_de_documento, filtros[:tipo]),
+                      { include_blank: 'Todos os tipos' }, class: "form-input" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :profissional_id, 'Profissional', class: "form-label" %>
+      <%= form.select :profissional_id,
+                      options_from_collection_for_select(@profissionais, :id, :identificacao, filtros[:profissional_id]),
+                      { include_blank: 'Todos os profissionais' }, class: "form-input" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :especialidade_id, 'Especialidade', class: "form-label" %>
+      <%= form.select :especialidade_id,
+                      options_from_collection_for_select(@especialidades, :id, :nome, filtros[:especialidade_id]),
+                      { include_blank: 'Todas as especialidades' }, class: "form-input" %>
+    </div>
+
+    <div class="form-field flex items-end">
+      <%= form.submit 'Filtrar', class: "btn-primary w-full sm:w-auto" %>
+    </div>
+  <% end %>
+</section>

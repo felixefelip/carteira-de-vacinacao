@@ -1,7 +1,6 @@
 # Atendimento clínico
 
-Package responsável por agendamentos e, futuramente, consultas, exames, medicamentos e
-prescrições.
+Package responsável por agendamentos, consultas, documentos, medicamentos e prescrições.
 
 As classes não usam um namespace Ruby do package. Por exemplo, o modelo público é
 `Agendamento`, e não `AtendimentoClinico::Agendamento`.
@@ -13,3 +12,24 @@ pelo package Identidade. Ele não depende dos domínios de Vacinação ou Financ
 
 O valor guardado no agendamento é a fotografia do valor previsto ou combinado. Quando o
 contexto Financeiro for implementado, ele será responsável pelo ciclo financeiro completo.
+
+## Documentos
+
+`Documento` guarda receitas, agendamentos, prescrições de exame, exames, encaminhamentos e
+outros registros de uma pessoa. Ele pode apontar para uma consulta ou um agendamento, e cada
+arquivo é uma `Documento::Pagina` ordenada (frente e verso são duas páginas).
+
+Uma receita reúne várias prescrições pela coluna `prescricoes.documento_id`. A receita e suas
+prescrições precisam ser da mesma consulta.
+
+Os arquivos são servidos por `DocumentoPaginasController`, que exige login e confere a pessoa
+ativa. Não use `rails_blob_path` para documentos: o link assinado abre sem login.
+
+## Cadastros por conta
+
+Profissionais, estabelecimentos e medicamentos pertencem a um `User`. Consulte-os sempre por
+`da_conta(Current.user)`.
+
+Especialidades têm uma lista fixa (`padrao`), mantida em `config/especialidades_padrao.yml` e
+cadastrada por `CadastraEspecialidadesPadrao` no seed. Cada conta pode criar as próprias, ligadas
+a ela por `user_especialidades`. `Especialidade.da_conta(Current.user)` reúne as duas.

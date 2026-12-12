@@ -16,9 +16,18 @@
                                { prompt: 'Selecione um medicamento' }, class: "form-input", required: true %>
     <span class="form-hint">
       Não encontrou a referência?
-      <%= link_to 'Cadastre um medicamento', new_medicamento_path(consulta_id: consulta), class: "link" %>.
+      <%= link_to 'Cadastre um medicamento', new_medicamento_path(consulta_id: consulta, documento_id: prescricao.documento_id), class: "link" %>.
     </span>
   </div>
+
+  <% if receitas.any? %>
+    <div class="form-field">
+      <%= form.label :documento_id, "Receita", class: "form-label" %>
+      <%= form.select :documento_id,
+                      options_for_select(receitas.map { |receita| [identificacao_do_documento(receita), receita.id] }, prescricao.documento_id),
+                      { include_blank: 'Sem receita vinculada' }, class: "form-input" %>
+    </div>
+  <% end %>
 
   <div class="form-field">
     <%= form.label :posologia, class: "form-label" %>
@@ -51,6 +60,6 @@
 
   <div class="form-actions">
     <%= form.submit class: "btn-primary" %>
-    <%= link_to 'Voltar', consulta_path(consulta), class: "link-muted text-sm" %>
+    <%= link_to 'Voltar', prescricao.documento || consulta, class: "link-muted text-sm" %>
   </div>
 <% end %>

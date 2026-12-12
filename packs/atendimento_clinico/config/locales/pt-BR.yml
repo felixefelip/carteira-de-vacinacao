@@ -9,6 +9,13 @@ pt-BR:
       success: Consulta registrada com sucesso.
     update:
       success: Consulta atualizada com sucesso.
+  documentos:
+    create:
+      success: Documento adicionado com sucesso.
+    update:
+      success: Documento atualizado com sucesso.
+    destroy:
+      success: Documento excluído com sucesso.
   medicamentos:
     create:
       success: Medicamento cadastrado com sucesso.
@@ -38,6 +45,7 @@ pt-BR:
     models:
       agendamento: Agendamento
       consulta: Consulta
+      documento: Documento
       medicamento: Medicamento
       prescricao: Prescrição
       especialidade: Especialidade
@@ -55,7 +63,6 @@ pt-BR:
         status: Situação
         valor: Valor
         pago_em: Pago em
-        anexos: Anexos
       consulta:
         realizada_em: Data e horário
         motivo: Motivo da consulta
@@ -65,13 +72,35 @@ pt-BR:
         resumo: Resumo clínico
         orientacoes: Orientações
         agendamento: Agendamento
-        anexos: Anexos
+      documento:
+        tipo: Tipo
+        tipos:
+          receita: Receita
+          agendamento: Agendamento
+          prescricao_de_exame: Prescrição de exame
+          exame: Exame
+          encaminhamento: Encaminhamento
+          outros: Outros
+        emitido_em: Data do documento
+        observacoes: Observações
+        consulta: Consulta
+        agendamento: Agendamento
+        profissional: Profissional
+        especialidade: Especialidade
+        estabelecimento: Estabelecimento
+      documento/pagina:
+        arquivo: Arquivo
+        posicao: Posição
+      documento/paginas:
+        arquivo: Arquivo
+        posicao: Posição
       medicamento:
         nome: Nome
         principio_ativo: Princípio ativo
         apresentacao: Apresentação ou concentração
       prescricao:
         medicamento: Medicamento
+        documento: Receita
         posologia: Posologia
         via_administracao: Via de administração
         inicio_em: Início do tratamento

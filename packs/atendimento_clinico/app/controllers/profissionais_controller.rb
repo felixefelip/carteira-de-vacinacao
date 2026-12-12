@@ -3,17 +3,17 @@ class ProfissionaisController < ApplicationController
   before_action :carregar_especialidades, only: %i[new edit create update]
 
   def index
-    @profissionais = Profissional.includes(:especialidade).order(:nome)
+    @profissionais = Profissional.da_conta(Current.user).includes(:especialidade).order(:nome)
   end
 
   def new
-    @profissional = Profissional.new
+    @profissional = Profissional.da_conta(Current.user).new
   end
 
   def edit; end
 
   def create
-    @profissional = Profissional.new(profissional_params)
+    @profissional = Profissional.da_conta(Current.user).new(profissional_params)
 
     if @profissional.save
       redirect_to profissionais_path, notice: t('.success')
@@ -33,11 +33,11 @@ class ProfissionaisController < ApplicationController
   private
 
   def set_profissional
-    @profissional = Profissional.find(params.expect(:id))
+    @profissional = Profissional.da_conta(Current.user).find(params.expect(:id))
   end
 
   def carregar_especialidades
-    @especialidades = Especialidade.order(:nome)
+    @especialidades = Especialidade.da_conta(Current.user).order(:nome)
   end
 
   def profissional_params

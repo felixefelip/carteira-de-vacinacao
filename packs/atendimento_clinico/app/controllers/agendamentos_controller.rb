@@ -1,4 +1,6 @@
 class AgendamentosController < ApplicationController
+  include CarregaCadastrosClinicos
+
   before_action :set_agendamento, only: %i[edit update]
   before_action :carregar_cadastros_clinicos, only: %i[index new edit create update]
 
@@ -41,23 +43,15 @@ class AgendamentosController < ApplicationController
   end
 
   def agendamentos_da_pessoa
-    Agendamento.with_attached_anexos
-      .includes(:consulta, :especialidade, :profissional, :estabelecimento)
+    Agendamento.includes(:consulta, :documentos, :especialidade, :profissional, :estabelecimento)
       .where(pessoa_id: Current.pessoa.id)
-  end
-
-  def carregar_cadastros_clinicos
-    @especialidades = Especialidade.order(:nome)
-    @profissionais = Profissional.includes(:especialidade).order(:nome)
-    @estabelecimentos = Estabelecimento.order(:nome)
   end
 
   def agendamento_params
     params.expect(
       agendamento: [
         :inicio_em, :duracao_minutos, :motivo, :especialidade_id, :profissional_id,
-        :estabelecimento_id, :observacoes, :status, :valor, :pago_em,
-        { anexos: [] }
+        :estabelecimento_id, :observacoes, :status, :valor, :pago_em
       ],
     )
   end

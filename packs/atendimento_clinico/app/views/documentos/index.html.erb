@@ -1,0 +1,74 @@
+<div class="page-header flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Documentos de <%= Current.pessoa.nome %></h1>
+    <p class="page-subtitle">Receitas, exames, encaminhamentos e outros registros dos atendimentos.</p>
+  </div>
+
+  <%= link_to 'Adicionar documento', new_documento_path, class: "btn-primary" %>
+</div>
+
+<%= render 'filtros', filtros: @filtros, filtros_ativos: @filtros_ativos %>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Documento</th>
+        <th scope="col">Profissional</th>
+        <th scope="col">Atendimento</th>
+        <th scope="col">Arquivos</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% if @documentos.empty? %>
+        <tr>
+          <td colspan="5" class="table-empty">
+            <%= @filtros_ativos ? 'Nenhum documento encontrado com esses filtros.' : 'Nenhum documento adicionado para esta pessoa.' %>
+          </td>
+        </tr>
+      <% end %>
+
+      <% @documentos.each do |documento| %>
+        <tr>
+          <td>
+            <span class="font-medium text-slate-900"><%= rotulo_do_tipo_de_documento(documento.tipo) %></span>
+            <span class="meta">
+              <%= documento.emitido_em ? l(documento.emitido_em) : "Enviado em #{l documento.created_at.to_date}" %>
+            </span>
+            <% if documento.observacoes.present? %>
+              <span class="meta"><%= truncate(documento.observacoes, length: 100) %></span>
+            <% end %>
+          </td>
+
+          <td>
+            <span class="text-slate-700"><%= documento.profissional&.nome || 'Não informado' %></span>
+            <% detalhes = [documento.especialidade&.nome, documento.estabelecimento&.nome].compact_blank %>
+            <% if detalhes.any? %>
+              <span class="meta"><%= detalhes.join(' · ') %></span>
+            <% end %>
+          </td>
+
+          <td>
+            <% if documento.consulta.present? %>
+              <%= link_to documento.consulta.motivo, consulta_path(documento.consulta), class: "link" %>
+            <% elsif documento.agendamento.present? %>
+              <%= link_to documento.agendamento.motivo, edit_agendamento_path(documento.agendamento), class: "link" %>
+            <% else %>
+              <span class="text-slate-400">—</span>
+            <% end %>
+          </td>
+
+          <td class="text-slate-700"><%= documento.paginas.size %></td>
+
+          <td>
+            <div class="flex justify-end">
+              <%= link_to 'Ver documento', documento_path(documento), class: "btn-secondary btn-sm" %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

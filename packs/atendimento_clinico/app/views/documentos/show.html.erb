@@ -1,0 +1,92 @@
+<div class="page-header flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title"><%= identificacao_do_documento(@documento) %></h1>
+    <p class="page-subtitle">Documento de <%= Current.pessoa.nome %>.</p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <%= link_to 'Editar documento', edit_documento_path(@documento), class: "btn-secondary" %>
+    <%= button_to 'Excluir', documento_path(@documento), method: :delete, class: "btn-danger",
+                  form: { data: { turbo_confirm: 'Excluir este documento e seus arquivos?' } } %>
+  </div>
+</div>
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+  <section class="space-y-4" aria-label="Arquivos do documento">
+    <% @documento.paginas.each.with_index(1) do |pagina, numero| %>
+      <% caminho = documento_pagina_path(@documento, pagina) %>
+      <figure class="card-padded">
+        <figcaption class="mb-3 text-sm text-slate-600">
+          Arquivo <%= numero %>:
+          <%= link_to pagina.arquivo.filename, caminho, class: "link", target: "_blank", rel: "noopener" %>
+        </figcaption>
+        <% if pagina.arquivo.image? %>
+          <%= image_tag caminho, alt: "Arquivo #{numero} do documento", class: "mx-auto max-h-[70vh] max-w-full", loading: "lazy" %>
+        <% end %>
+      </figure>
+    <% end %>
+  </section>
+
+  <aside class="border-t border-paper-line pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6" aria-label="Detalhes do documento">
+    <dl class="space-y-4 text-sm">
+      <div>
+        <dt class="text-xs text-slate-500">Profissional</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @documento.profissional&.nome || 'Não informado' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Especialidade</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @documento.especialidade&.nome || 'Não informada' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Estabelecimento</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @documento.estabelecimento&.nome || 'Não informado' %></dd>
+      </div>
+      <% if @documento.consulta.present? %>
+        <div>
+          <dt class="text-xs text-slate-500">Consulta</dt>
+          <dd class="mt-0.5"><%= link_to @documento.consulta.motivo, consulta_path(@documento.consulta), class: "link" %></dd>
+        </div>
+      <% end %>
+      <% if @documento.agendamento.present? %>
+        <div>
+          <dt class="text-xs text-slate-500">Agendamento</dt>
+          <dd class="mt-0.5"><%= link_to @documento.agendamento.motivo, edit_agendamento_path(@documento.agendamento), class: "link" %></dd>
+        </div>
+      <% end %>
+      <% if @documento.observacoes.present? %>
+        <div>
+          <dt class="text-xs text-slate-500">Observações</dt>
+          <dd class="mt-0.5 whitespace-pre-line text-slate-800"><%= @documento.observacoes %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </aside>
+</div>
+
+<% if @documento.tipo_receita? %>
+  <section class="mt-10" aria-labelledby="prescricoes-da-receita">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-paper-line pb-3">
+      <div>
+        <h2 id="prescricoes-da-receita" class="text-lg font-semibold text-brand-900">Prescrições</h2>
+        <p class="mt-1 text-sm text-slate-500">Medicamentos indicados nesta receita.</p>
+      </div>
+      <% if @documento.consulta.present? %>
+        <%= link_to 'Adicionar prescrição', new_consulta_prescricao_path(@documento.consulta, documento_id: @documento),
+                    class: "btn-secondary btn-sm" %>
+      <% end %>
+    </div>
+
+    <% if @documento.consulta.present? %>
+      <%= render 'prescricoes/tabela', prescricoes: @prescricoes, contexto: :consulta %>
+    <% else %>
+      <p class="text-sm text-slate-600">
+        Para registrar os medicamentos,
+        <%= link_to 'vincule esta receita a uma consulta', edit_documento_path(@documento), class: "link" %>.
+      </p>
+    <% end %>
+  </section>
+<% end %>
+
+<div class="mt-6">
+  <%= link_to 'Voltar para documentos', documentos_path, class: "link-muted text-sm" %>
+</div>

@@ -1,0 +1,86 @@
+<%= form_with(model: documento) do |form| %>
+  <% if documento.errors.any? %>
+    <div id="error_explanation">
+      <h2>Não foi possível salvar. Corrija os campos abaixo:</h2>
+
+      <ul>
+        <% documento.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="form-field">
+      <%= form.label :tipo, class: "form-label" %>
+      <%= form.select :tipo, opcoes_de_tipo_de_documento, { prompt: 'Selecione o tipo' },
+                      class: "form-input", required: true %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :emitido_em, class: "form-label" %>
+      <%= form.date_field :emitido_em, class: "form-input" %>
+    </div>
+  </div>
+
+  <% paginas_existentes = documento.paginas.select(&:persisted?) %>
+  <% if paginas_existentes.any? %>
+    <fieldset class="form-field">
+      <legend class="form-label">Arquivos enviados</legend>
+      <ul class="space-y-2 text-sm">
+        <%= form.fields_for :paginas, paginas_existentes, include_id: false do |campos| %>
+          <li class="flex flex-wrap items-center gap-3">
+            <%= campos.hidden_field :id %>
+            <%= campos.label :posicao, "Posição de #{campos.object.arquivo.filename}", class: "sr-only" %>
+            <%= campos.number_field :posicao, min: 1, step: 1, class: "form-input w-20" %>
+            <%= link_to campos.object.arquivo.filename, documento_pagina_path(documento, campos.object),
+                        class: "link", target: "_blank", rel: "noopener" %>
+            <label class="flex items-center gap-1 text-slate-600">
+              <%= campos.check_box :_destroy %>
+              Remover <span class="sr-only"><%= campos.object.arquivo.filename %></span>
+            </label>
+          </li>
+        <% end %>
+      </ul>
+      <span class="form-hint">O número define a ordem das páginas.</span>
+    </fieldset>
+  <% end %>
+
+  <div class="form-field">
+    <%= form.label :arquivos, paginas_existentes.any? ? 'Adicionar arquivos' : 'Arquivos', class: "form-label" %>
+    <%= form.file_field :arquivos, multiple: true, required: paginas_existentes.empty?,
+                        accept: Documento::Pagina::TIPOS_ACEITOS.join(','), class: "form-input" %>
+    <span class="form-hint">
+      PDF, PNG, JPEG ou WEBP, até 10 MB por arquivo. Selecione mais de um para enviar frente e verso.
+    </span>
+  </div>
+
+  <%= render 'cadastros_clinicos/campos_de_atendimento', form: form %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="form-field">
+      <%= form.label :consulta_id, "Consulta", class: "form-label" %>
+      <%= form.select :consulta_id,
+                      @consultas.map { |consulta| ["#{consulta.motivo} · #{l consulta.realizada_em.to_date}", consulta.id] },
+                      { include_blank: 'Sem consulta vinculada' }, class: "form-input" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :agendamento_id, "Agendamento", class: "form-label" %>
+      <%= form.select :agendamento_id,
+                      @agendamentos.map { |agendamento| ["#{agendamento.motivo} · #{l agendamento.inicio_em.to_date}", agendamento.id] },
+                      { include_blank: 'Sem agendamento vinculado' }, class: "form-input" %>
+    </div>
+  </div>
+
+  <div class="form-field">
+    <%= form.label :observacoes, class: "form-label" %>
+    <%= form.text_area :observacoes, class: "form-input", rows: 3 %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "Voltar", documento.persisted? ? documento_path(documento) : documentos_path, class: "link-muted text-sm" %>
+  </div>
+<% end %>

@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'capybara/rspec'
 
 describe 'Gerenciando consultas', type: :feature do
-  it 'registra uma consulta a partir de um agendamento e mantém seus anexos', :aggregate_failures do
+  it 'registra uma consulta a partir de um agendamento e reúne seus documentos', :aggregate_failures do
     cadastra_a_conta
     profissional, especialidade, estabelecimento = cadastra_referencias_clinicas
     agendamento = FactoryBot.create(
@@ -14,6 +14,9 @@ describe 'Gerenciando consultas', type: :feature do
       profissional:,
       estabelecimento:,
     )
+    FactoryBot.create(
+      :documento, pessoa: agendamento.pessoa, agendamento:, tipo: :agendamento, emitido_em: Date.new(2026, 9, 1)
+    )
 
     click_link 'Agendamentos'
     click_link 'Registrar consulta'
@@ -24,25 +27,13 @@ describe 'Gerenciando consultas', type: :feature do
 
     fill_in 'Resumo clínico', with: 'Paciente em bom estado geral.'
     fill_in 'Orientações', with: 'Retornar em seis meses.'
-    attach_file 'Anexos', [
-      Rails.root.join('spec/fixtures/files/comprovante.pdf'),
-      Rails.root.join('spec/fixtures/files/avatar.png'),
-    ]
     click_button 'Criar Consulta'
 
     expect(page).to have_content 'Consulta registrada com sucesso.'
     expect(page).to have_content 'Consulta cardiológica'
     expect(page).to have_content 'Paciente em bom estado geral.'
-    expect(page).to have_link('comprovante.pdf').and have_link('avatar.png')
+    expect(page).to have_link('Agendamento · 01/09/2026')
     expect(agendamento.reload).to be_realizado
-
-    click_link 'Editar'
-    attach_file 'Anexos', Rails.root.join('spec/fixtures/files/pedido-medico.pdf')
-    click_button 'Atualizar Consulta'
-
-    consulta = Consulta.find_by!(motivo: 'Consulta cardiológica')
-    expect(consulta.anexos.map { |anexo| anexo.filename.to_s })
-      .to match_array(%w[avatar.png comprovante.pdf pedido-medico.pdf])
 
     visit new_consulta_path(agendamento_id: agendamento)
     expect(page).to have_content 'Editar consulta'
@@ -91,8 +82,8 @@ describe 'Gerenciando consultas', type: :feature do
 
   def cadastra_referencias_clinicas
     especialidade = FactoryBot.create(:especialidade, nome: 'Cardiologia')
-    profissional = FactoryBot.create(:profissional, nome: 'Dra. Ana', especialidade:)
-    estabelecimento = FactoryBot.create(:estabelecimento, nome: 'Clínica Central')
+    profissional = FactoryBot.create(:profissional, nome: 'Dra. Ana', user: User.last, especialidade:)
+    estabelecimento = FactoryBot.create(:estabelecimento, nome: 'Clínica Central', user: User.last)
     [profissional, especialidade, estabelecimento]
   end
 end

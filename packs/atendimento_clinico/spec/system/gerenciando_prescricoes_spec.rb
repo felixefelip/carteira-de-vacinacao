@@ -38,7 +38,7 @@ describe 'Gerenciando prescrições', type: :feature do
   it 'isola os tratamentos pelo perfil ativo', :aggregate_failures do
     cadastra_a_conta
     consulta = FactoryBot.create(:consulta, pessoa: User.last.pessoa_titular)
-    FactoryBot.create(:prescricao, consulta:, medicamento: FactoryBot.create(:medicamento))
+    FactoryBot.create(:prescricao, consulta:)
     FactoryBot.create(:pessoa, user: User.last, nome: 'João')
 
     click_link 'Gerenciar pessoas', visible: :all
