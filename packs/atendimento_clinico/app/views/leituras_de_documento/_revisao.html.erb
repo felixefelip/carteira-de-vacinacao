@@ -1,0 +1,211 @@
+<% extracao = revisao.extracao %>
+<% novo = RevisaoDeLeitura::NOVO %>
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+  <%= form_with(model: revisao, scope: :revisao_de_leitura, url: documento_leitura_path(@documento), method: :patch) do |form| %>
+    <% if revisao.errors.any? %>
+      <div id="error_explanation">
+        <h2>Não foi possível salvar. Corrija os campos abaixo:</h2>
+        <ul>
+          <% revisao.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <p class="mb-4 text-sm text-slate-600">
+      Confira cada campo com o documento. Nada é salvo até você confirmar.
+    </p>
+
+    <% if extracao.tipo_identificado.present? && extracao.tipo_identificado != @documento.tipo %>
+      <p class="alert-error mb-4">
+        A IA achou que este documento é
+        <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
+        mas ele foi enviado como <%= rotulo_do_tipo_de_documento(@documento.tipo) %>. Confira o tipo.
+      </p>
+    <% end %>
+
+    <% if extracao.paciente_nome.present? %>
+      <p class="mb-4 text-sm text-slate-700">Paciente no documento: <strong><%= extracao.paciente_nome %></strong></p>
+    <% end %>
+
+    <% if extracao.campos_incertos.any? %>
+      <p class="mb-4 text-sm text-amber-800">
+        A IA não teve certeza sobre: <%= extracao.campos_incertos.join(', ') %>.
+      </p>
+    <% end %>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-field">
+        <%= form.label :tipo, class: "form-label" %>
+        <%= form.select :tipo, opcoes_de_tipo_de_documento, {}, class: "form-input" %>
+      </div>
+      <div class="form-field">
+        <%= form.label :emitido_em, class: "form-label" %>
+        <%= form.date_field :emitido_em, class: "form-input" %>
+      </div>
+    </div>
+
+    <fieldset class="form-field">
+      <legend class="form-label">Profissional</legend>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="form-field">
+          <%= form.label :profissional_id, 'Cadastro', class: "form-label" %>
+          <%= form.select :profissional_id,
+                          [['Cadastrar novo profissional', novo]] + @profissionais.map { |p| [p.identificacao, p.id] },
+                          { include_blank: 'Não informar' }, class: "form-input" %>
+        </div>
+        <div class="form-field">
+          <%= form.label :profissional_nome, 'Nome', class: "form-label" %>
+          <%= form.text_field :profissional_nome, class: "form-input" %>
+        </div>
+        <div class="form-field">
+          <%= form.label :profissional_registro, 'Registro', class: "form-label" %>
+          <%= form.text_field :profissional_registro, class: "form-input", placeholder: "CRM-SP 123456" %>
+        </div>
+      </div>
+      <span class="form-hint">Nome e registro são usados ao cadastrar um novo profissional.</span>
+    </fieldset>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-field">
+        <%= form.label :especialidade_id, class: "form-label" %>
+        <%= form.collection_select :especialidade_id, @especialidades, :id, :nome,
+                                   { include_blank: 'Não informar' }, class: "form-input" %>
+      </div>
+      <div class="form-field">
+        <%= form.label :estabelecimento_id, class: "form-label" %>
+        <%= form.select :estabelecimento_id,
+                        [['Cadastrar novo estabelecimento', novo]] + @estabelecimentos.map { |e| [e.nome, e.id] },
+                        { include_blank: 'Não informar' }, class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :estabelecimento_nome, class: "form-label" %>
+      <%= form.text_field :estabelecimento_nome, class: "form-input" %>
+      <span class="form-hint">Usado ao cadastrar um novo estabelecimento.</span>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :observacoes, class: "form-label" %>
+      <%= form.text_area :observacoes, class: "form-input", rows: 3 %>
+    </div>
+
+    <% if revisao.receita_possivel? %>
+      <fieldset class="mt-8 border-t border-paper-line pt-6">
+        <legend class="text-lg font-semibold text-brand-900">Consulta da receita</legend>
+        <p class="mb-4 text-sm text-slate-600">Usada apenas quando o tipo for Receita.</p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="form-field">
+            <%= form.label :consulta_id, class: "form-label" %>
+            <%= form.select :consulta_id,
+                            [['Criar nova consulta', novo]] +
+                              @consultas.map { |c| ["#{c.motivo} · #{l c.realizada_em.to_date}", c.id] },
+                            {}, class: "form-input" %>
+          </div>
+          <div class="form-field">
+            <%= form.label :agendamento_id, 'Agendamento da nova consulta', class: "form-label" %>
+            <%= form.select :agendamento_id,
+                            @agendamentos_livres.map { |a| ["#{a.motivo} · #{l a.inicio_em.to_date}", a.id] },
+                            { include_blank: 'Sem agendamento' }, class: "form-input" %>
+          </div>
+          <div class="form-field">
+            <%= form.label :consulta_motivo, class: "form-label" %>
+            <%= form.text_field :consulta_motivo, class: "form-input" %>
+          </div>
+          <div class="form-field">
+            <%= form.label :consulta_data, class: "form-label" %>
+            <%= form.date_field :consulta_data, class: "form-input" %>
+          </div>
+        </div>
+      </fieldset>
+
+      <section class="mt-8 border-t border-paper-line pt-6" aria-labelledby="medicamentos-lidos">
+        <h2 id="medicamentos-lidos" class="text-lg font-semibold text-brand-900">Medicamentos</h2>
+        <% if @documento.prescricoes.any? %>
+          <p class="mt-1 text-sm text-amber-800">
+            Esta receita já tem prescrições. Marque apenas os medicamentos que ainda não foram registrados.
+          </p>
+        <% end %>
+        <% if revisao.itens.empty? %>
+          <p class="mt-2 text-sm text-slate-600">A IA não encontrou medicamentos neste documento.</p>
+        <% end %>
+
+        <%= form.fields_for :itens, revisao.itens do |campos| %>
+          <% numero = campos.index + 1 %>
+          <fieldset class="card-padded mt-4">
+            <legend class="sr-only">Medicamento <%= numero %></legend>
+            <label class="mb-3 flex items-center gap-2 font-medium text-brand-900">
+              <%= campos.check_box :incluir %>
+              Registrar medicamento <%= numero %>: <%= campos.object.medicamento_nome.presence || 'sem nome' %>
+            </label>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="form-field">
+                <%= campos.label :medicamento_id, "Cadastro do medicamento #{numero}", class: "form-label" %>
+                <%= campos.select :medicamento_id,
+                                  [['Cadastrar novo medicamento', novo]] +
+                                    @medicamentos.map { |m| [[m.nome, m.apresentacao].compact_blank.join(' · '), m.id] },
+                                  {}, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :medicamento_nome, "Nome do medicamento #{numero}", class: "form-label" %>
+                <%= campos.text_field :medicamento_nome, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :principio_ativo, class: "form-label" %>
+                <%= campos.text_field :principio_ativo, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :apresentacao, class: "form-label" %>
+                <%= campos.text_field :apresentacao, class: "form-input" %>
+              </div>
+              <div class="form-field sm:col-span-2">
+                <%= campos.label :posologia, "Posologia do medicamento #{numero}", class: "form-label" %>
+                <%= campos.text_field :posologia, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :via_administracao, class: "form-label" %>
+                <%= campos.text_field :via_administracao, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :inicio_em, class: "form-label" %>
+                <%= campos.date_field :inicio_em, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :termino_em, class: "form-label" %>
+                <%= campos.date_field :termino_em, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :orientacoes, class: "form-label" %>
+                <%= campos.text_field :orientacoes, class: "form-input" %>
+              </div>
+            </div>
+          </fieldset>
+        <% end %>
+      </section>
+    <% end %>
+
+    <div class="form-actions mt-8">
+      <%= form.submit 'Salvar documento revisado', class: "btn-primary" %>
+      <%= link_to 'Voltar para o documento', documento_path(@documento), class: "link-muted text-sm" %>
+    </div>
+  <% end %>
+
+  <aside class="space-y-4" aria-label="Arquivos do documento">
+    <% @documento.paginas.each.with_index(1) do |pagina, numero| %>
+      <% caminho = documento_pagina_path(@documento, pagina) %>
+      <figure>
+        <% if pagina.arquivo.image? %>
+          <%= link_to caminho, target: "_blank", rel: "noopener" do %>
+            <%= image_tag caminho, alt: "Arquivo #{numero} do documento", class: "w-full rounded border border-paper-line" %>
+          <% end %>
+        <% end %>
+        <figcaption class="mt-1 text-xs">
+          <%= link_to "Abrir arquivo #{numero}", caminho, class: "link", target: "_blank", rel: "noopener" %>
+        </figcaption>
+      </figure>
+    <% end %>
+  </aside>
+</div>

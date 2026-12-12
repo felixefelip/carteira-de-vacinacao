@@ -17,6 +17,12 @@
   </div>
 
   <div class="form-field">
+    <%= form.label :registro, class: "form-label" %>
+    <%= form.text_field :registro, class: "form-input", placeholder: "Ex.: CRM-SP 123456" %>
+    <span class="form-hint">Conselho, estado e número, como aparecem no carimbo.</span>
+  </div>
+
+  <div class="form-field">
     <%= form.label :especialidade_id, "Especialidade", class: "form-label" %>
     <%= form.collection_select :especialidade_id, @especialidades, :id, :nome,
                                { include_blank: 'Sem especialidade vinculada' }, class: "form-input" %>

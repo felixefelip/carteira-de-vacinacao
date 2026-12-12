@@ -4,6 +4,7 @@
 #
 #  id                :bigint           not null, primary key
 #  nome              :string           not null
+#  registro          :string
 #  especialidade_id  :bigint
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null

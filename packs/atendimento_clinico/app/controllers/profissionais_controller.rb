@@ -41,6 +41,6 @@ class ProfissionaisController < ApplicationController
   end
 
   def profissional_params
-    params.expect(profissional: %i[nome especialidade_id])
+    params.expect(profissional: %i[nome registro especialidade_id])
   end
 end

@@ -1,0 +1,22 @@
+<div class="page-header">
+  <h1 class="page-title">Leitura por IA</h1>
+  <p class="page-subtitle"><%= identificacao_do_documento(@documento) %> de <%= Current.pessoa.nome %>.</p>
+</div>
+
+<% if @leitura.em_andamento? %>
+  <div class="card-padded" role="status" data-controller="recarrega">
+    <p class="font-medium text-brand-900">Lendo o documento…</p>
+    <p class="mt-1 text-sm text-slate-600">
+      Isso costuma levar menos de um minuto. A página se atualiza sozinha.
+      <%= link_to 'Atualizar agora', documento_leitura_path(@documento), class: "link" %>
+    </p>
+  </div>
+<% elsif @leitura.falhou? %>
+  <div class="alert-error mb-6" role="alert"><%= @leitura.erro %></div>
+  <div class="flex flex-wrap gap-3">
+    <%= button_to 'Tentar novamente', documento_leitura_path(@documento), class: "btn-primary" %>
+    <%= link_to 'Voltar para o documento', documento_path(@documento), class: "btn-secondary" %>
+  </div>
+<% else %>
+  <%= render 'revisao', revisao: @revisao %>
+<% end %>

@@ -25,6 +25,20 @@ prescrições precisam ser da mesma consulta.
 Os arquivos são servidos por `DocumentoPaginasController`, que exige login e confere a pessoa
 ativa. Não use `rails_blob_path` para documentos: o link assinado abre sem login.
 
+## Leitura de documentos por IA
+
+Na página de um documento, "Ler com IA" envia os arquivos para o Claude (`LeitorDeDocumentos`,
+modelo `claude-opus-5-5`, saída estruturada pelo esquema em `LeitorDeDocumentos::Esquema`). Na primeira
+vez a conta autoriza o envio, e a data fica em `users.leitura_por_ia_autorizada_em`.
+
+- A leitura roda em `LerDocumentoJob` (Solid Queue em produção) e fica em `leituras_de_documento`.
+- `RevisaoDeLeitura::Preenchimento` casa o que foi lido com os cadastros da conta
+  (`CorrespondenciaDeCadastros`: registro do profissional, nomes sem acento e sem "Dr./Dra.") e sugere
+  "Cadastrar novo" quando não há um único cadastro correspondente.
+- Nada é gravado antes da revisão. Ao salvar, `RevisaoDeLeitura::Aplicacao` atualiza o documento e, se
+  for receita, usa ou cria a consulta e registra as prescrições, tudo numa transação.
+- A chave vem de `credentials.anthropic.api_key` ou de `ANTHROPIC_API_KEY`. Sem chave, o botão não aparece.
+
 ## Cadastros por conta
 
 Profissionais, estabelecimentos e medicamentos pertencem a um `User`. Consulte-os sempre por
