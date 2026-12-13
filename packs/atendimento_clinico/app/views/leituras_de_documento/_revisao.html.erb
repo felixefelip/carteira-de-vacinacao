@@ -19,12 +19,19 @@
     </p>
 
     <% if extracao.tipo_identificado.present? && extracao.tipo_identificado != @documento.tipo %>
-      <p class="alert-warning mb-4" role="status">
-        A IA achou que este documento é
-        <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
-        <%= @documento.tipo ? "mas ele foi enviado como #{rotulo_do_tipo_de_documento(@documento.tipo)}" : 'e ele foi enviado sem tipo' %>.
-        Confira o tipo.
-      </p>
+      <% if @documento.tipo %>
+        <p class="alert-warning mb-4" role="status">
+          A IA achou que este documento é
+          <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
+          mas ele foi enviado como <%= rotulo_do_tipo_de_documento(@documento.tipo) %>. Confira o tipo.
+        </p>
+      <% else %>
+        <p class="alert-info mb-4" role="status">
+          A IA achou que este documento é
+          <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
+          e ele foi enviado sem tipo. Confira o tipo.
+        </p>
+      <% end %>
     <% end %>
 
     <% if extracao.paciente_nome.present? %>
