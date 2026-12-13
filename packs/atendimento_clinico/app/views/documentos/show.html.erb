@@ -49,10 +49,15 @@
           <dd class="mt-0.5"><%= link_to @documento.consulta.motivo, consulta_path(@documento.consulta), class: "link" %></dd>
         </div>
       <% end %>
-      <% if @documento.agendamento.present? %>
+      <% if @documento.agendamentos.any? %>
         <div>
-          <dt class="text-xs text-slate-500">Agendamento</dt>
-          <dd class="mt-0.5"><%= link_to @documento.agendamento.motivo, edit_agendamento_path(@documento.agendamento), class: "link" %></dd>
+          <dt class="text-xs text-slate-500"><%= @documento.agendamentos.many? ? 'Agendamentos' : 'Agendamento' %></dt>
+          <% @documento.agendamentos.sort_by(&:inicio_em).each do |agendamento| %>
+            <dd class="mt-0.5">
+              <%= link_to agendamento.motivo, edit_agendamento_path(agendamento), class: "link" %>
+              <span class="text-slate-500">· <%= l agendamento.inicio_em, format: :short %></span>
+            </dd>
+          <% end %>
         </div>
       <% end %>
       <% if @documento.observacoes.present? %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.index ["profissional_id"], name: "index_consultas_on_profissional_id"
   end
 
+  create_table "documento_agendamentos", force: :cascade do |t|
+    t.bigint "agendamento_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "documento_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agendamento_id"], name: "index_documento_agendamentos_on_agendamento_id"
+    t.index ["documento_id", "agendamento_id"], name: "idx_on_documento_id_agendamento_id_37d648c115", unique: true
+  end
+
   create_table "documento_paginas", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "documento_id", null: false
@@ -98,7 +107,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   end
 
   create_table "documentos", force: :cascade do |t|
-    t.bigint "agendamento_id"
     t.bigint "consulta_id"
     t.datetime "created_at", null: false
     t.date "emitido_em"
@@ -109,7 +117,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.bigint "profissional_id"
     t.string "tipo"
     t.datetime "updated_at", null: false
-    t.index ["agendamento_id"], name: "index_documentos_on_agendamento_id"
     t.index ["consulta_id"], name: "index_documentos_on_consulta_id"
     t.index ["especialidade_id"], name: "index_documentos_on_especialidade_id"
     t.index ["estabelecimento_id"], name: "index_documentos_on_estabelecimento_id"
@@ -441,8 +448,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "consultas", "estabelecimentos"
   add_foreign_key "consultas", "pessoas", on_delete: :cascade
   add_foreign_key "consultas", "profissionais"
+  add_foreign_key "documento_agendamentos", "agendamentos", on_delete: :cascade
+  add_foreign_key "documento_agendamentos", "documentos", on_delete: :cascade
   add_foreign_key "documento_paginas", "documentos", on_delete: :cascade
-  add_foreign_key "documentos", "agendamentos", on_delete: :nullify
   add_foreign_key "documentos", "consultas", on_delete: :nullify
   add_foreign_key "documentos", "especialidades"
   add_foreign_key "documentos", "estabelecimentos"

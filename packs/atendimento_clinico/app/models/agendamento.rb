@@ -21,7 +21,8 @@ class Agendamento < ApplicationRecord
   include ComReferenciasClinicas
 
   has_one :consulta, dependent: :nullify
-  has_many :documentos, dependent: :nullify
+  has_many :documento_agendamentos, dependent: :delete_all
+  has_many :documentos, through: :documento_agendamentos
 
   enum :status, {
     planejado: 'planejado',

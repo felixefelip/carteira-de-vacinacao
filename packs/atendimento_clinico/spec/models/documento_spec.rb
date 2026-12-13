@@ -8,7 +8,7 @@ RSpec.describe Documento, type: :model do
   describe 'associations' do
     it { should belong_to(:pessoa).required }
     it { should belong_to(:consulta).optional }
-    it { should belong_to(:agendamento).optional }
+    it { should have_many(:agendamentos).through(:documento_agendamentos) }
     it { should have_many(:paginas).dependent(:destroy) }
     it { should have_many(:prescricoes).dependent(:nullify) }
   end
@@ -30,12 +30,12 @@ RSpec.describe Documento, type: :model do
 
     it 'recusa atendimentos de outra pessoa' do
       documento = FactoryBot.build(
-        :documento, consulta: FactoryBot.create(:consulta), agendamento: FactoryBot.create(:agendamento)
+        :documento, consulta: FactoryBot.create(:consulta), agendamentos: [FactoryBot.create(:agendamento)]
       )
 
       expect(documento).to be_invalid
       expect(documento.errors[:consulta]).to include('precisa pertencer à mesma pessoa')
-      expect(documento.errors[:agendamento]).to include('precisa pertencer à mesma pessoa')
+      expect(documento.errors[:agendamentos]).to include('precisam pertencer à mesma pessoa')
     end
 
     it 'recusa um profissional de outra conta' do

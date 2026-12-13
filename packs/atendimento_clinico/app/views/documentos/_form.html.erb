@@ -66,12 +66,19 @@
                       { include_blank: 'Sem consulta vinculada' }, class: "form-input" %>
     </div>
 
-    <div class="form-field">
-      <%= form.label :agendamento_id, "Agendamento", class: "form-label" %>
-      <%= form.select :agendamento_id,
-                      @agendamentos.map { |agendamento| ["#{agendamento.motivo} · #{l agendamento.inicio_em.to_date}", agendamento.id] },
-                      { include_blank: 'Sem agendamento vinculado' }, class: "form-input" %>
-    </div>
+    <fieldset class="form-field">
+      <legend class="form-label">Agendamentos</legend>
+      <% if @agendamentos.any? %>
+        <div class="max-h-48 space-y-1 overflow-y-auto rounded-md border border-paper-line p-3 text-sm">
+          <%= form.collection_check_boxes :agendamento_ids, @agendamentos, :id,
+                                          ->(agendamento) { "#{agendamento.motivo} · #{l agendamento.inicio_em, format: :short}" } do |opcao| %>
+            <label class="flex items-center gap-2 text-slate-700"><%= opcao.check_box %> <%= opcao.text %></label>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-slate-500">Nenhum agendamento cadastrado.</p>
+      <% end %>
+    </fieldset>
   </div>
 
   <div class="form-field">

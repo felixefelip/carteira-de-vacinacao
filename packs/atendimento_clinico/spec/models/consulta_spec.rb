@@ -62,7 +62,8 @@ RSpec.describe Consulta, type: :model do
   it 'reúne os próprios documentos e os do agendamento' do
     agendamento = FactoryBot.create(:agendamento)
     consulta = FactoryBot.create(:consulta, pessoa: agendamento.pessoa, agendamento:)
-    do_agendamento = FactoryBot.create(:documento, pessoa: agendamento.pessoa, agendamento:, tipo: :agendamento)
+    do_agendamento = FactoryBot.create(:documento, pessoa: agendamento.pessoa, agendamentos: [agendamento],
+                                                   tipo: :agendamento)
     da_consulta = FactoryBot.create(:documento, pessoa: agendamento.pessoa, consulta:)
 
     expect(consulta.todos_os_documentos).to contain_exactly(da_consulta, do_agendamento)
