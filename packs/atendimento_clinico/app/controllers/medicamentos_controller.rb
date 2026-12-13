@@ -3,17 +3,17 @@ class MedicamentosController < ApplicationController
   before_action :set_consulta_para_retorno, only: %i[new create]
 
   def index
-    @medicamentos = Medicamento.order(:nome, :apresentacao)
+    @medicamentos = Medicamento.da_conta(Current.user).order(:nome, :apresentacao)
   end
 
   def new
-    @medicamento = Medicamento.new
+    @medicamento = Medicamento.da_conta(Current.user).new
   end
 
   def edit; end
 
   def create
-    @medicamento = Medicamento.new(medicamento_params)
+    @medicamento = Medicamento.da_conta(Current.user).new(medicamento_params)
 
     if @medicamento.save
       redirect_to destino_apos_cadastro, notice: t('.success')
@@ -33,7 +33,7 @@ class MedicamentosController < ApplicationController
   private
 
   def set_medicamento
-    @medicamento = Medicamento.find(params.expect(:id))
+    @medicamento = Medicamento.da_conta(Current.user).find(params.expect(:id))
   end
 
   def medicamento_params
@@ -49,6 +49,6 @@ class MedicamentosController < ApplicationController
   def destino_apos_cadastro
     return medicamentos_path if @consulta.blank?
 
-    new_consulta_prescricao_path(@consulta)
+    new_consulta_prescricao_path(@consulta, documento_id: params[:documento_id].presence)
   end
 end

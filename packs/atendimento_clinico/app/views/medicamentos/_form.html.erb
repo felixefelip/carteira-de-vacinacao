@@ -1,5 +1,6 @@
 <%= form_with(model: medicamento) do |form| %>
   <%= hidden_field_tag :consulta_id, @consulta.id if @consulta.present? %>
+  <%= hidden_field_tag :documento_id, params[:documento_id] if params[:documento_id].present? %>
 
   <% if medicamento.errors.any? %>
     <div id="error_explanation">

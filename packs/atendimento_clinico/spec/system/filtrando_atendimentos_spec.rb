@@ -3,14 +3,15 @@ require 'capybara/rspec'
 
 describe 'Filtrando atendimentos', type: :feature do
   let(:cenario) do
+    user = FactoryBot.create(:user)
     cardiologia = FactoryBot.create(:especialidade, nome: 'Cardiologia')
     neurologia = FactoryBot.create(:especialidade, nome: 'Neurologia')
     {
-      user: FactoryBot.create(:user),
-      cardiologista: FactoryBot.create(:profissional, nome: 'Dra. Ana', especialidade: cardiologia),
-      neurologista: FactoryBot.create(:profissional, nome: 'Dr. Caio', especialidade: neurologia),
-      clinica: FactoryBot.create(:estabelecimento, nome: 'Clínica Central'),
-      hospital: FactoryBot.create(:estabelecimento, nome: 'Hospital Municipal'),
+      user:,
+      cardiologista: FactoryBot.create(:profissional, user:, nome: 'Dra. Ana', especialidade: cardiologia),
+      neurologista: FactoryBot.create(:profissional, user:, nome: 'Dr. Caio', especialidade: neurologia),
+      clinica: FactoryBot.create(:estabelecimento, user:, nome: 'Clínica Central'),
+      hospital: FactoryBot.create(:estabelecimento, user:, nome: 'Hospital Municipal'),
     }
   end
 

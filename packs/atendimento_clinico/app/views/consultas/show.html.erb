@@ -47,16 +47,21 @@
     </dl>
 
     <div class="mt-6 border-t border-paper-line pt-5">
-      <h2 class="mb-3 text-sm font-semibold text-brand-900">Anexos</h2>
-      <% if @consulta.anexos.attached? %>
+      <h2 class="mb-3 text-sm font-semibold text-brand-900">Documentos</h2>
+      <% documentos = @consulta.todos_os_documentos %>
+      <% if documentos.any? %>
         <ul class="space-y-2 text-sm">
-          <% @consulta.anexos.each do |anexo| %>
-            <li><%= link_to anexo.filename, rails_blob_path(anexo, disposition: 'attachment'), class: "link" %></li>
+          <% documentos.each do |documento| %>
+            <li><%= link_to identificacao_do_documento(documento), documento_path(documento), class: "link" %></li>
           <% end %>
         </ul>
       <% else %>
-        <p class="text-sm text-slate-500">Nenhum documento anexado.</p>
+        <p class="text-sm text-slate-500">Nenhum documento vinculado.</p>
       <% end %>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <%= link_to 'Adicionar receita', new_documento_path(consulta_id: @consulta, tipo: :receita), class: "btn-secondary btn-sm" %>
+        <%= link_to 'Outro documento', new_documento_path(consulta_id: @consulta), class: "btn-secondary btn-sm" %>
+      </div>
     </div>
   </aside>
 </div>

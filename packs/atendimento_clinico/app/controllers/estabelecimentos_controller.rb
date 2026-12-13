@@ -2,17 +2,17 @@ class EstabelecimentosController < ApplicationController
   before_action :set_estabelecimento, only: %i[edit update]
 
   def index
-    @estabelecimentos = Estabelecimento.order(:nome)
+    @estabelecimentos = Estabelecimento.da_conta(Current.user).order(:nome)
   end
 
   def new
-    @estabelecimento = Estabelecimento.new
+    @estabelecimento = Estabelecimento.da_conta(Current.user).new
   end
 
   def edit; end
 
   def create
-    @estabelecimento = Estabelecimento.new(estabelecimento_params)
+    @estabelecimento = Estabelecimento.da_conta(Current.user).new(estabelecimento_params)
 
     if @estabelecimento.save
       redirect_to estabelecimentos_path, notice: t('.success')
@@ -32,7 +32,7 @@ class EstabelecimentosController < ApplicationController
   private
 
   def set_estabelecimento
-    @estabelecimento = Estabelecimento.find(params.expect(:id))
+    @estabelecimento = Estabelecimento.da_conta(Current.user).find(params.expect(:id))
   end
 
   def estabelecimento_params

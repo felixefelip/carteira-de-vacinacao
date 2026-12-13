@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
     t.index ["profissional_id"], name: "index_consultas_on_profissional_id"
   end
 
+  create_table "documento_paginas", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "documento_id", null: false
+    t.integer "posicao", null: false
+    t.datetime "updated_at", null: false
+    t.index ["documento_id", "posicao"], name: "index_documento_paginas_on_documento_id_and_posicao"
+  end
+
+  create_table "documentos", force: :cascade do |t|
+    t.bigint "agendamento_id"
+    t.bigint "consulta_id"
+    t.datetime "created_at", null: false
+    t.date "emitido_em"
+    t.bigint "especialidade_id"
+    t.bigint "estabelecimento_id"
+    t.text "observacoes"
+    t.bigint "pessoa_id", null: false
+    t.bigint "profissional_id"
+    t.string "tipo", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agendamento_id"], name: "index_documentos_on_agendamento_id"
+    t.index ["consulta_id"], name: "index_documentos_on_consulta_id"
+    t.index ["especialidade_id"], name: "index_documentos_on_especialidade_id"
+    t.index ["estabelecimento_id"], name: "index_documentos_on_estabelecimento_id"
+    t.index ["pessoa_id", "emitido_em"], name: "index_documentos_on_pessoa_id_and_emitido_em"
+    t.index ["profissional_id"], name: "index_documentos_on_profissional_id"
+  end
+
   create_table "dose_do_calendarios", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.float "idade_recomendada"
@@ -114,15 +142,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
   create_table "especialidades", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "nome", null: false
+    t.boolean "padrao", default: false, null: false
     t.datetime "updated_at", null: false
-    t.index ["nome"], name: "index_especialidades_on_nome", unique: true
+    t.index ["nome"], name: "index_especialidades_on_nome_quando_padrao", unique: true, where: "padrao"
   end
 
   create_table "estabelecimentos", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "nome", null: false
     t.datetime "updated_at", null: false
-    t.index ["nome"], name: "index_estabelecimentos_on_nome", unique: true
+    t.bigint "user_id", null: false
+    t.index ["user_id", "nome"], name: "index_estabelecimentos_on_user_id_and_nome", unique: true
   end
 
   create_table "fabricante_vacinas", force: :cascade do |t|
@@ -151,7 +181,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
     t.string "nome", null: false
     t.string "principio_ativo"
     t.datetime "updated_at", null: false
-    t.index ["nome"], name: "index_medicamentos_on_nome"
+    t.bigint "user_id", null: false
+    t.index ["user_id", "nome"], name: "index_medicamentos_on_user_id_and_nome"
   end
 
   create_table "pessoas", force: :cascade do |t|
@@ -170,6 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
   create_table "prescricoes", force: :cascade do |t|
     t.bigint "consulta_id", null: false
     t.datetime "created_at", null: false
+    t.bigint "documento_id"
     t.date "inicio_em", null: false
     t.bigint "medicamento_id", null: false
     t.text "orientacoes"
@@ -179,6 +211,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
     t.string "via_administracao"
     t.index ["consulta_id", "inicio_em"], name: "index_prescricoes_on_consulta_id_and_inicio_em"
     t.index ["consulta_id"], name: "index_prescricoes_on_consulta_id"
+    t.index ["documento_id"], name: "index_prescricoes_on_documento_id"
     t.index ["medicamento_id"], name: "index_prescricoes_on_medicamento_id"
   end
 
@@ -187,8 +220,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
     t.bigint "especialidade_id"
     t.string "nome", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
     t.index ["especialidade_id"], name: "index_profissionais_on_especialidade_id"
-    t.index ["nome", "especialidade_id"], name: "index_profissionais_on_nome_and_especialidade_id", unique: true, nulls_not_distinct: true
+    t.index ["user_id", "nome", "especialidade_id"], name: "index_profissionais_on_user_id_and_nome_and_especialidade_id", unique: true, nulls_not_distinct: true
   end
 
   create_table "recomendacao_vacinas", force: :cascade do |t|
@@ -199,6 +233,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
     t.bigint "vacina_id"
     t.index ["caderneta_id"], name: "index_recomendacao_vacinas_on_caderneta_id"
     t.index ["vacina_id"], name: "index_recomendacao_vacinas_on_vacina_id"
+  end
+
+  create_table "user_especialidades", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "especialidade_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["especialidade_id"], name: "index_user_especialidades_on_especialidade_id", unique: true
+    t.index ["user_id"], name: "index_user_especialidades_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -233,12 +276,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_17_060100) do
   add_foreign_key "consultas", "estabelecimentos"
   add_foreign_key "consultas", "pessoas", on_delete: :cascade
   add_foreign_key "consultas", "profissionais"
+  add_foreign_key "documento_paginas", "documentos", on_delete: :cascade
+  add_foreign_key "documentos", "agendamentos", on_delete: :nullify
+  add_foreign_key "documentos", "consultas", on_delete: :nullify
+  add_foreign_key "documentos", "especialidades"
+  add_foreign_key "documentos", "estabelecimentos"
+  add_foreign_key "documentos", "pessoas", on_delete: :cascade
+  add_foreign_key "documentos", "profissionais"
   add_foreign_key "dose_do_calendarios", "vacinas"
   add_foreign_key "doses", "fabricante_vacinas"
+  add_foreign_key "estabelecimentos", "users", on_delete: :cascade
   add_foreign_key "fabricante_vacinas", "vacinas"
+  add_foreign_key "medicamentos", "users", on_delete: :cascade
   add_foreign_key "pessoas", "users"
   add_foreign_key "prescricoes", "consultas", on_delete: :cascade
+  add_foreign_key "prescricoes", "documentos", on_delete: :nullify
   add_foreign_key "prescricoes", "medicamentos"
   add_foreign_key "profissionais", "especialidades"
+  add_foreign_key "profissionais", "users", on_delete: :cascade
   add_foreign_key "recomendacao_vacinas", "vacinas"
+  add_foreign_key "user_especialidades", "especialidades", on_delete: :cascade
+  add_foreign_key "user_especialidades", "users", on_delete: :cascade
 end

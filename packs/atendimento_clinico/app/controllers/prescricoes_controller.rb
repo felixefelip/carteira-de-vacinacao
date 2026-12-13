@@ -9,30 +9,31 @@ class PrescricoesController < ApplicationController
   end
 
   def new
-    @prescricao = @consulta.prescricoes.build(inicio_em: Date.current)
-    carregar_medicamentos
+    carregar_opcoes
+    documento = @receitas.find(params.expect(:documento_id)) if params[:documento_id].present?
+    @prescricao = @consulta.prescricoes.build(documento:, inicio_em: documento&.emitido_em || Date.current)
   end
 
   def edit
-    carregar_medicamentos
+    carregar_opcoes
   end
 
   def create
     @prescricao = @consulta.prescricoes.build(prescricao_params)
 
     if @prescricao.save
-      redirect_to @consulta, notice: t('.success')
+      redirect_to @prescricao.documento || @consulta, notice: t('.success')
     else
-      carregar_medicamentos
+      carregar_opcoes
       render :new, status: :unprocessable_content
     end
   end
 
   def update
     if @prescricao.update(prescricao_params)
-      redirect_to @consulta, notice: t('.success')
+      redirect_to @prescricao.documento || @consulta, notice: t('.success')
     else
-      carregar_medicamentos
+      carregar_opcoes
       render :edit, status: :unprocessable_content
     end
   end
@@ -47,14 +48,15 @@ class PrescricoesController < ApplicationController
     @prescricao = @consulta.prescricoes.find(params.expect(:id))
   end
 
-  def carregar_medicamentos
-    @medicamentos = Medicamento.order(:nome, :apresentacao)
+  def carregar_opcoes
+    @medicamentos = Medicamento.da_conta(Current.user).order(:nome, :apresentacao)
+    @receitas = @consulta.documentos.tipo_receita.recentes
   end
 
   def prescricao_params
     params.expect(
       prescricao: %i[
-        medicamento_id posologia via_administracao inicio_em termino_em orientacoes
+        medicamento_id documento_id posologia via_administracao inicio_em termino_em orientacoes
       ],
     )
   end

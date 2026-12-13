@@ -7,6 +7,7 @@ RSpec.describe Agendamento, type: :model do
     it { should belong_to(:profissional).optional }
     it { should belong_to(:estabelecimento).optional }
     it { should have_one(:consulta).dependent(:nullify) }
+    it { should have_many(:documentos).dependent(:nullify) }
   end
 
   it 'usa a especialidade do profissional selecionado' do
@@ -24,6 +25,22 @@ RSpec.describe Agendamento, type: :model do
     it { should validate_presence_of(:inicio_em) }
     it { should validate_numericality_of(:duracao_minutos).only_integer.is_greater_than(0).allow_nil }
     it { should validate_numericality_of(:valor).is_greater_than_or_equal_to(0).allow_nil }
+
+    it 'recusa profissional e estabelecimento de outra conta', :aggregate_failures do
+      agendamento = FactoryBot.build(
+        :agendamento,
+        profissional: FactoryBot.create(:profissional),
+        estabelecimento: FactoryBot.create(:estabelecimento),
+      )
+
+      expect(agendamento).to be_invalid
+      expect(agendamento.errors[:profissional]).to include('precisa pertencer à mesma conta')
+      expect(agendamento.errors[:estabelecimento]).to include('precisa pertencer à mesma conta')
+    end
+
+    it 'aceita um atendimento apenas planejado' do
+      expect(FactoryBot.build(:agendamento, status: :planejado)).to be_valid.and be_planejado
+    end
 
     it 'aceita apenas as situações conhecidas', :aggregate_failures do
       agendamento = FactoryBot.build(:agendamento, status: 'desconhecido')

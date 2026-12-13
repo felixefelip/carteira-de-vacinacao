@@ -8,4 +8,5 @@
 
 ActiveRecord::Base.transaction do
   CadastraVacinasPadrao.call
+  CadastraEspecialidadesPadrao.call
 end

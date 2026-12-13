@@ -49,13 +49,12 @@
             <% detalhes = [agendamento.especialidade&.nome, agendamento.profissional&.nome, agendamento.estabelecimento&.nome].compact_blank %>
             <span class="meta"><%= detalhes.any? ? detalhes.join(' · ') : 'Sem detalhes adicionais' %></span>
 
-            <% if agendamento.anexos.attached? %>
-              <span class="meta">
-                <% agendamento.anexos.each do |anexo| %>
-                  <%= link_to anexo.filename, rails_blob_path(anexo, disposition: 'attachment'), class: "link mr-2" %>
-                <% end %>
-              </span>
-            <% end %>
+            <span class="meta">
+              <% agendamento.documentos.each do |documento| %>
+                <%= link_to identificacao_do_documento(documento), documento_path(documento), class: "link mr-2" %>
+              <% end %>
+              <%= link_to 'Adicionar documento', new_documento_path(agendamento_id: agendamento), class: "link-muted" %>
+            </span>
           </td>
 
           <td class="cell-numeric whitespace-nowrap">
@@ -65,7 +64,7 @@
           <td>
             <% classe_status = case agendamento.status
                                when 'realizado' then 'badge-success'
-                               when 'cancelado' then 'badge-neutral'
+                               when 'planejado', 'cancelado' then 'badge-neutral'
                                else 'badge-warning'
                                end %>
             <span class="<%= classe_status %>"><%= agendamento.status.humanize %></span>

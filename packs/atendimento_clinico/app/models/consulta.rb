@@ -16,23 +16,21 @@
 #  profissional_id    :bigint
 #
 class Consulta < ApplicationRecord
-  include Anexavel
+  include ComReferenciasClinicas
 
-  belongs_to :pessoa
   belongs_to :agendamento, optional: true
-  belongs_to :especialidade, optional: true
-  belongs_to :profissional, optional: true
-  belongs_to :estabelecimento, optional: true
   has_many :prescricoes, dependent: :destroy
-
-  before_validation :usar_especialidade_do_profissional, if: :will_save_change_to_profissional_id?
+  has_many :documentos, dependent: :nullify
 
   validates :motivo, :realizada_em, presence: true
   validates :agendamento_id, uniqueness: true, allow_nil: true
   validate :agendamento_precisa_ser_da_mesma_pessoa
-  validate :especialidade_precisa_ser_do_profissional, if: :referencia_clinica_alterada?
 
   after_create :marcar_agendamento_como_realizado
+
+  def todos_os_documentos
+    documentos.to_a | agendamento&.documentos.to_a
+  end
 
   private
 
@@ -40,21 +38,6 @@ class Consulta < ApplicationRecord
     return if agendamento.blank? || pessoa.blank? || agendamento.pessoa_id == pessoa_id
 
     errors.add(:agendamento, 'precisa pertencer à mesma pessoa')
-  end
-
-  def referencia_clinica_alterada?
-    new_record? || will_save_change_to_profissional_id? || will_save_change_to_especialidade_id?
-  end
-
-  def especialidade_precisa_ser_do_profissional
-    return if profissional.blank? || profissional.especialidade.blank?
-    return if especialidade == profissional.especialidade
-
-    errors.add(:especialidade, 'precisa ser a especialidade do profissional')
-  end
-
-  def usar_especialidade_do_profissional
-    self.especialidade = profissional.especialidade if profissional&.especialidade
   end
 
   def marcar_agendamento_como_realizado

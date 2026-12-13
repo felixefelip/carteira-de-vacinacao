@@ -1,4 +1,6 @@
 class ConsultasController < ApplicationController
+  include CarregaCadastrosClinicos
+
   before_action :set_consulta, only: %i[show edit update]
   before_action :carregar_cadastros_clinicos, only: %i[index new edit create update]
 
@@ -49,8 +51,7 @@ class ConsultasController < ApplicationController
   end
 
   def consultas_da_pessoa
-    Consulta.with_attached_anexos
-      .includes(:agendamento, :especialidade, :profissional, :estabelecimento)
+    Consulta.includes(:documentos, :especialidade, :profissional, :estabelecimento, agendamento: :documentos)
       .where(pessoa_id: Current.pessoa.id)
   end
 
@@ -76,17 +77,11 @@ class ConsultasController < ApplicationController
     }
   end
 
-  def carregar_cadastros_clinicos
-    @especialidades = Especialidade.order(:nome)
-    @profissionais = Profissional.includes(:especialidade).order(:nome)
-    @estabelecimentos = Estabelecimento.order(:nome)
-  end
-
   def consulta_params
     params.expect(
       consulta: [
         :agendamento_id, :realizada_em, :motivo, :especialidade_id, :profissional_id,
-        :estabelecimento_id, :resumo, :orientacoes, { anexos: [] }
+        :estabelecimento_id, :resumo, :orientacoes
       ],
     )
   end
