@@ -23,6 +23,7 @@ class Documento < ApplicationRecord
   has_many :paginas, -> { order(:posicao, :id) }, class_name: 'Documento::Pagina',
                                                   inverse_of: :documento, dependent: :destroy
   has_many :prescricoes, dependent: :nullify
+  has_many :leituras, class_name: 'LeituraDeDocumento', dependent: :destroy
 
   accepts_nested_attributes_for :paginas, allow_destroy: true
 
@@ -47,6 +48,10 @@ class Documento < ApplicationRecord
     arquivos.compact_blank.each.with_index(ultima_posicao + 1) do |arquivo, posicao|
       paginas.build(arquivo:, posicao:)
     end
+  end
+
+  def leitura_atual
+    leituras.max_by(&:created_at)
   end
 
   private

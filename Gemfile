@@ -7,6 +7,8 @@ ruby '3.4.9'
 gem 'rails', '~> 8.1'
 # Use sqlite3 as the database for Active Record
 gem 'pg'
+gem 'anthropic', '~> 2.20'
+gem 'solid_queue'
 # Use Puma as the app server
 gem 'puma', '~> 6.0'
 # Pipeline de assets. Vinha implícito pelo sass-rails, que saiu junto com o

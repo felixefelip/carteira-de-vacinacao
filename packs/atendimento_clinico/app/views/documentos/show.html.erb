@@ -11,6 +11,8 @@
   </div>
 </div>
 
+<%= render 'leitura_por_ia', documento: @documento %>
+
 <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
   <section class="space-y-4" aria-label="Arquivos do documento">
     <% @documento.paginas.each.with_index(1) do |pagina, numero| %>

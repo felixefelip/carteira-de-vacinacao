@@ -16,6 +16,11 @@ pt-BR:
       success: Documento atualizado com sucesso.
     destroy:
       success: Documento excluído com sucesso.
+  leituras_de_documento:
+    create:
+      sem_autorizacao: Para ler com IA, autorize o envio dos arquivos.
+    update:
+      success: Leitura revisada e salva.
   medicamentos:
     create:
       success: Medicamento cadastrado com sucesso.
@@ -110,6 +115,33 @@ pt-BR:
         nome: Nome
       profissional:
         nome: Nome
+        registro: Registro profissional
         especialidade: Especialidade
       estabelecimento:
         nome: Nome
+  activemodel:
+    attributes:
+      revisao_de_leitura:
+        tipo: Tipo
+        emitido_em: Data do documento
+        observacoes: Observações
+        profissional_id: Profissional
+        profissional_nome: Nome do profissional
+        profissional_registro: Registro profissional
+        especialidade_id: Especialidade
+        estabelecimento_id: Estabelecimento
+        estabelecimento_nome: Nome do estabelecimento
+        consulta_id: Consulta
+        consulta_motivo: Motivo da consulta
+        consulta_data: Data da consulta
+        agendamento_id: Agendamento
+      revisao_de_leitura/item:
+        medicamento_id: Medicamento
+        medicamento_nome: Nome do medicamento
+        principio_ativo: Princípio ativo
+        apresentacao: Apresentação
+        posologia: Posologia
+        via_administracao: Via de administração
+        inicio_em: Início do tratamento
+        termino_em: Término do tratamento
+        orientacoes: Orientações
