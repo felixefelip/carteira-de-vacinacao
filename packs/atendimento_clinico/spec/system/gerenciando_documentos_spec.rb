@@ -100,6 +100,22 @@ describe 'Gerenciando documentos', type: :feature do
     expect(page).to have_content 'Nenhum documento adicionado para esta pessoa.'
   end
 
+  it 'abre a página do agendamento vinculado ao documento', :aggregate_failures do
+    agendamento = FactoryBot.create(
+      :agendamento, pessoa:, motivo: 'Consulta de Cardiologia', status: :planejado, profissional: cardiologista,
+                    inicio_em: Time.zone.local(2026, 12, 20, 9, 30)
+    )
+    FactoryBot.create(:documento, pessoa:, tipo: :agendamento, agendamentos: [agendamento])
+
+    visit documentos_path
+    click_link 'Consulta de Cardiologia'
+
+    expect(page).to have_current_path(agendamento_path(agendamento))
+    expect(page).to have_content('20 de dezembro de 2026, 09:30').and have_content('Planejado')
+    expect(page).to have_content('Dra. Ana').and have_link('Agendamento')
+    expect(page).to have_link('Editar agendamento').and have_link('Registrar consulta')
+  end
+
   def arquivos(*nomes)
     nomes.map { |nome| Rails.root.join('spec/fixtures/files', nome) }
   end

@@ -55,7 +55,7 @@
               <%= link_to documento.consulta.motivo, consulta_path(documento.consulta), class: "link" %>
             <% elsif documento.agendamentos.any? %>
               <% documento.agendamentos.each do |agendamento| %>
-                <%= link_to agendamento.motivo, edit_agendamento_path(agendamento), class: "link block" %>
+                <%= link_to agendamento.motivo, agendamento_path(agendamento), class: "link block" %>
               <% end %>
             <% else %>
               <span class="text-slate-400">—</span>

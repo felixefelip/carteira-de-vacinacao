@@ -1,4 +1,4 @@
-resources :agendamentos, except: %i[show destroy]
+resources :agendamentos, except: :destroy
 resources :consultas, except: :destroy do
   resources :prescricoes, except: %i[index show destroy]
 end

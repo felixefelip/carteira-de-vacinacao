@@ -54,7 +54,7 @@
           <dt class="text-xs text-slate-500"><%= @documento.agendamentos.many? ? 'Agendamentos' : 'Agendamento' %></dt>
           <% @documento.agendamentos.sort_by(&:inicio_em).each do |agendamento| %>
             <dd class="mt-0.5">
-              <%= link_to agendamento.motivo, edit_agendamento_path(agendamento), class: "link" %>
+              <%= link_to agendamento.motivo, agendamento_path(agendamento), class: "link" %>
               <span class="text-slate-500">· <%= l agendamento.inicio_em, format: :short %></span>
             </dd>
           <% end %>

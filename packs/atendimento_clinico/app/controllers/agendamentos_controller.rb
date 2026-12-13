@@ -1,7 +1,7 @@
 class AgendamentosController < ApplicationController
   include CarregaCadastrosClinicos
 
-  before_action :set_agendamento, only: %i[edit update]
+  before_action :set_agendamento, only: %i[show edit update]
   before_action :carregar_cadastros_clinicos, only: %i[index new edit create update]
 
   def index
@@ -11,6 +11,8 @@ class AgendamentosController < ApplicationController
       agendamentos_da_pessoa, @filtros, coluna_data: :inicio_em
     ).resultado.order(inicio_em: :asc)
   end
+
+  def show; end
 
   def new
     @agendamento = agendamentos_da_pessoa.build
@@ -43,7 +45,7 @@ class AgendamentosController < ApplicationController
   end
 
   def agendamentos_da_pessoa
-    Agendamento.includes(:consulta, :documentos, :especialidade, :profissional, :estabelecimento)
+    Agendamento.includes(:consulta, :especialidade, :profissional, :estabelecimento, documentos: :paginas)
       .where(pessoa_id: Current.pessoa.id)
   end
 

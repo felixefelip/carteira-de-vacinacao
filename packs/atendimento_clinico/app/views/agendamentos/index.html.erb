@@ -45,7 +45,7 @@
           </td>
 
           <td>
-            <span class="font-medium text-slate-900"><%= agendamento.motivo %></span>
+            <%= link_to agendamento.motivo, agendamento_path(agendamento), class: "font-medium text-slate-900 hover:underline" %>
             <% detalhes = [agendamento.especialidade&.nome, agendamento.profissional&.nome, agendamento.estabelecimento&.nome].compact_blank %>
             <span class="meta"><%= detalhes.any? ? detalhes.join(' · ') : 'Sem detalhes adicionais' %></span>
 
@@ -62,12 +62,7 @@
           </td>
 
           <td>
-            <% classe_status = case agendamento.status
-                               when 'realizado' then 'badge-success'
-                               when 'planejado', 'cancelado' then 'badge-neutral'
-                               else 'badge-warning'
-                               end %>
-            <span class="<%= classe_status %>"><%= agendamento.status.humanize %></span>
+            <span class="<%= classe_do_status_do_agendamento(agendamento) %>"><%= agendamento.status.humanize %></span>
           </td>
 
           <td>
