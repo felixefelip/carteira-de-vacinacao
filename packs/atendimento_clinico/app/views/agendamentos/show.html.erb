@@ -1,0 +1,94 @@
+<div class="page-header flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="mb-1 text-sm text-slate-500"><%= l @agendamento.inicio_em, format: :short %></p>
+    <h1 class="page-title"><%= @agendamento.motivo %></h1>
+    <p class="page-subtitle">
+      Agendamento de <%= Current.pessoa.nome %>.
+      <span class="<%= classe_do_status_do_agendamento(@agendamento) %> ml-1"><%= @agendamento.status.humanize %></span>
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <%= link_to 'Editar agendamento', edit_agendamento_path(@agendamento), class: "btn-secondary" %>
+    <% if @agendamento.consulta.present? %>
+      <%= link_to 'Ver consulta', consulta_path(@agendamento.consulta), class: "btn-primary" %>
+    <% elsif !@agendamento.cancelado? %>
+      <%= link_to 'Registrar consulta', new_consulta_path(agendamento_id: @agendamento), class: "btn-primary" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+  <section class="card-padded" aria-labelledby="dados-do-agendamento">
+    <h2 id="dados-do-agendamento" class="mb-5 text-lg font-semibold text-brand-900">Agendamento</h2>
+
+    <dl class="grid gap-5 text-sm sm:grid-cols-2">
+      <div>
+        <dt class="text-xs text-slate-500">Data e horário</dt>
+        <dd class="mt-0.5 text-slate-800"><%= l @agendamento.inicio_em, format: :long %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Duração</dt>
+        <dd class="mt-0.5 text-slate-800">
+          <%= @agendamento.duracao_minutos.present? ? "#{@agendamento.duracao_minutos} minutos" : 'Não informada' %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Valor</dt>
+        <dd class="mt-0.5 text-slate-800">
+          <%= @agendamento.valor.present? ? number_to_currency(@agendamento.valor) : 'Não informado' %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Pagamento</dt>
+        <dd class="mt-0.5 text-slate-800">
+          <%= @agendamento.pago? ? "Pago em #{l @agendamento.pago_em}" : 'Não pago' %>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 border-t border-paper-line pt-5">
+      <h3 class="mb-1 text-sm font-semibold text-slate-700">Observações</h3>
+      <p class="whitespace-pre-line text-sm leading-6 text-slate-700"><%= @agendamento.observacoes.presence || 'Nenhuma observação registrada.' %></p>
+    </div>
+  </section>
+
+  <aside class="border-t border-paper-line pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6" aria-label="Detalhes do agendamento">
+    <h2 class="mb-4 text-sm font-semibold text-brand-900">Detalhes do atendimento</h2>
+
+    <dl class="space-y-4 text-sm">
+      <div>
+        <dt class="text-xs text-slate-500">Especialidade</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @agendamento.especialidade&.nome || 'Não informada' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Profissional</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @agendamento.profissional&.nome || 'Não informado' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Estabelecimento</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @agendamento.estabelecimento&.nome || 'Não informado' %></dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 border-t border-paper-line pt-5">
+      <h2 class="mb-3 text-sm font-semibold text-brand-900">Documentos</h2>
+      <% if @agendamento.documentos.any? %>
+        <ul class="space-y-2 text-sm">
+          <% @agendamento.documentos.each do |documento| %>
+            <li><%= link_to identificacao_do_documento(documento), documento_path(documento), class: "link" %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-sm text-slate-500">Nenhum documento vinculado.</p>
+      <% end %>
+      <div class="mt-4">
+        <%= link_to 'Adicionar documento', new_documento_path(agendamento_id: @agendamento), class: "btn-secondary btn-sm" %>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="mt-6">
+  <%= link_to 'Voltar para agendamentos', agendamentos_path, class: "link-muted text-sm" %>
+</div>

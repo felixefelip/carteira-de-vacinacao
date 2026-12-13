@@ -9,7 +9,7 @@ class RevisaoDeLeitura
 
     def atributos
       {
-        tipo: documento.tipo,
+        tipo: documento.tipo || extracao.tipo_identificado,
         emitido_em: data_lida,
         observacoes: documento.observacoes.presence || extracao.observacoes,
         **atributos_do_profissional, **atributos_do_estabelecimento, **atributos_da_consulta
@@ -18,6 +18,15 @@ class RevisaoDeLeitura
 
     def itens
       extracao.medicamentos.map { |medicamento| item_para(medicamento) }
+    end
+
+    def agendamentos
+      return [] unless documento.tipo_agendamento? || extracao.tipo_identificado == 'agendamento'
+
+      padrao = {
+        data: data_lida, motivo: motivo_da_consulta, especialidade_id: atributos_do_profissional[:especialidade_id]
+      }
+      PreenchimentoDeAgendamentos.new(documento:, extracao:, correspondencia:, padrao:).agendamentos
     end
 
     private

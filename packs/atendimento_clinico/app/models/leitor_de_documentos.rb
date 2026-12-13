@@ -58,7 +58,7 @@ class LeitorDeDocumentos
   end
 
   def contexto(documento, especialidades)
-    tipo = I18n.t(documento.tipo, scope: 'activerecord.attributes.documento.tipos')
+    tipo = documento.tipo ? I18n.t(documento.tipo, scope: 'activerecord.attributes.documento.tipos') : 'não informado'
 
     "Tipo informado pela pessoa: #{tipo}.\nEspecialidades disponíveis: #{especialidades.join('; ')}."
   end

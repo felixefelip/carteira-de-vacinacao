@@ -15,7 +15,9 @@ describe 'Gerenciando consultas', type: :feature do
       estabelecimento:,
     )
     FactoryBot.create(
-      :documento, pessoa: agendamento.pessoa, agendamento:, tipo: :agendamento, emitido_em: Date.new(2026, 9, 1)
+      :documento, pessoa: agendamento.pessoa, agendamentos: [agendamento], tipo: :agendamento, emitido_em: Date.new(
+2026, 9, 1
+)
     )
 
     click_link 'Agendamentos'

@@ -7,7 +7,7 @@ RSpec.describe Agendamento, type: :model do
     it { should belong_to(:profissional).optional }
     it { should belong_to(:estabelecimento).optional }
     it { should have_one(:consulta).dependent(:nullify) }
-    it { should have_many(:documentos).dependent(:nullify) }
+    it { should have_many(:documentos).through(:documento_agendamentos) }
   end
 
   it 'usa a especialidade do profissional selecionado' do

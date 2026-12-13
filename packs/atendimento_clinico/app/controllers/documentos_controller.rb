@@ -9,7 +9,7 @@ class DocumentosController < ApplicationController
     @filtros = filtros_params
     @filtros_ativos = @filtros.to_h.values.any?(&:present?)
     @documentos = FiltroDeDocumentos.new(
-      documentos_da_pessoa.includes(:paginas, :consulta, :agendamento), @filtros
+      documentos_da_pessoa.includes(:paginas, :consulta, :agendamentos), @filtros
     ).resultado.recentes
   end
 
@@ -72,7 +72,7 @@ class DocumentosController < ApplicationController
 
   def vincular_agendamento
     agendamento = @agendamentos.find(params.expect(:agendamento_id))
-    @documento.assign_attributes(agendamento:, **cadastros_do_atendimento(agendamento))
+    @documento.assign_attributes(agendamentos: [agendamento], **cadastros_do_atendimento(agendamento))
   end
 
   def cadastros_do_atendimento(atendimento)
@@ -86,9 +86,9 @@ class DocumentosController < ApplicationController
   def documento_params
     params.expect(
       documento: [
-        :tipo, :emitido_em, :consulta_id, :agendamento_id, :profissional_id, :especialidade_id,
+        :tipo, :emitido_em, :consulta_id, :profissional_id, :especialidade_id,
         :estabelecimento_id, :observacoes,
-        { arquivos: [], paginas_attributes: [%i[id posicao _destroy]] }
+        { arquivos: [], agendamento_ids: [], paginas_attributes: [%i[id posicao _destroy]] }
       ],
     )
   end

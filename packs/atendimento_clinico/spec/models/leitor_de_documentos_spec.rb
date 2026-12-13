@@ -34,6 +34,10 @@ describe LeitorDeDocumentos do
     expect(blocos.last[:text]).to include('Tipo informado pela pessoa: Receita', 'Cardiologia; Pediatria')
   end
 
+  it 'não usa campos com mais de um tipo, que a API limita a 16' do
+    expect(LeitorDeDocumentos::Esquema::DOCUMENTO.to_json).not_to match(/anyOf|"type":\[/)
+  end
+
   it 'avisa quando a IA recusa a leitura' do
     responde_com(stop_reason: :refusal, texto: '')
 

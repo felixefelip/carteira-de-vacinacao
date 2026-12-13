@@ -145,3 +145,12 @@ pt-BR:
         inicio_em: Início do tratamento
         termino_em: Término do tratamento
         orientacoes: Orientações
+      revisao_de_leitura/agendamento_lido:
+        vinculado_id: Agendamento
+        motivo: Motivo
+        data: Data
+        horario: Horário
+        status: Situação
+        profissional_id: Profissional
+        especialidade_id: Especialidade
+        estabelecimento_id: Estabelecimento

@@ -5,7 +5,7 @@
 #  id                 :bigint           not null, primary key
 #  inicio_em          :date             not null
 #  orientacoes        :text
-#  posologia          :string           not null
+#  posologia          :string
 #  termino_em         :date
 #  via_administracao  :string
 #  consulta_id        :bigint           not null
@@ -19,7 +19,7 @@ class Prescricao < ApplicationRecord
   belongs_to :medicamento
   belongs_to :documento, optional: true
 
-  validates :posologia, :inicio_em, presence: true
+  validates :inicio_em, presence: true
   validate :termino_nao_pode_anteceder_inicio
   validate :documento_precisa_ser_receita_da_consulta
   validate :medicamento_precisa_ser_da_mesma_conta

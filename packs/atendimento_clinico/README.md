@@ -37,6 +37,9 @@ vez a conta autoriza o envio, e a data fica em `users.leitura_por_ia_autorizada_
   "Cadastrar novo" quando não há um único cadastro correspondente.
 - Nada é gravado antes da revisão. Ao salvar, `RevisaoDeLeitura::Aplicacao` atualiza o documento e, se
   for receita, usa ou cria a consulta e registra as prescrições, tudo numa transação.
+- Em documentos de agendamento, a IA lista cada atendimento marcado. Cada um vira um agendamento planejado
+  novo ou é vinculado a um existente do mesmo dia (`documento_agendamentos`: um documento pode ter vários
+  agendamentos).
 - A chave vem de `credentials.anthropic.api_key` ou de `ANTHROPIC_API_KEY`.
 
 ## Cadastros por conta

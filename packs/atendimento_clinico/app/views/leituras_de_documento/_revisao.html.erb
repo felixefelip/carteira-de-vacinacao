@@ -2,7 +2,8 @@
 <% novo = RevisaoDeLeitura::NOVO %>
 
 <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
-  <%= form_with(model: revisao, scope: :revisao_de_leitura, url: documento_leitura_path(@documento), method: :patch) do |form| %>
+  <%= form_with(model: revisao, scope: :revisao_de_leitura, url: documento_leitura_path(@documento), method: :patch,
+                data: { controller: 'secoes-por-tipo' }) do |form| %>
     <% if revisao.errors.any? %>
       <div id="error_explanation">
         <h2>Não foi possível salvar. Corrija os campos abaixo:</h2>
@@ -19,11 +20,19 @@
     </p>
 
     <% if extracao.tipo_identificado.present? && extracao.tipo_identificado != @documento.tipo %>
-      <p class="alert-error mb-4">
-        A IA achou que este documento é
-        <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
-        mas ele foi enviado como <%= rotulo_do_tipo_de_documento(@documento.tipo) %>. Confira o tipo.
-      </p>
+      <% if @documento.tipo %>
+        <p class="alert-warning mb-4" role="status">
+          A IA achou que este documento é
+          <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
+          mas ele foi enviado como <%= rotulo_do_tipo_de_documento(@documento.tipo) %>. Confira o tipo.
+        </p>
+      <% else %>
+        <p class="alert-info mb-4" role="status">
+          A IA achou que este documento é
+          <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
+          e ele foi enviado sem tipo. Confira o tipo.
+        </p>
+      <% end %>
     <% end %>
 
     <% if extracao.paciente_nome.present? %>
@@ -31,104 +40,190 @@
     <% end %>
 
     <% if extracao.campos_incertos.any? %>
-      <p class="mb-4 text-sm text-amber-800">
+      <p class="alert-warning mb-4">
         A IA não teve certeza sobre: <%= extracao.campos_incertos.join(', ') %>.
       </p>
     <% end %>
 
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="form-field">
-        <%= form.label :tipo, class: "form-label" %>
-        <%= form.select :tipo, opcoes_de_tipo_de_documento, {}, class: "form-input" %>
-      </div>
-      <div class="form-field">
-        <%= form.label :emitido_em, class: "form-label" %>
-        <%= form.date_field :emitido_em, class: "form-input" %>
-      </div>
-    </div>
-
-    <fieldset class="form-field">
-      <legend class="form-label">Profissional</legend>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <div class="form-field">
-          <%= form.label :profissional_id, 'Cadastro', class: "form-label" %>
-          <%= form.select :profissional_id,
-                          [['Cadastrar novo profissional', novo]] + @profissionais.map { |p| [p.identificacao, p.id] },
-                          { include_blank: 'Não informar' }, class: "form-input" %>
-        </div>
-        <div class="form-field">
-          <%= form.label :profissional_nome, 'Nome', class: "form-label" %>
-          <%= form.text_field :profissional_nome, class: "form-input" %>
-        </div>
-        <div class="form-field">
-          <%= form.label :profissional_registro, 'Registro', class: "form-label" %>
-          <%= form.text_field :profissional_registro, class: "form-input", placeholder: "CRM-SP 123456" %>
-        </div>
-      </div>
-      <span class="form-hint">Nome e registro são usados ao cadastrar um novo profissional.</span>
-    </fieldset>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="form-field">
-        <%= form.label :especialidade_id, class: "form-label" %>
-        <%= form.collection_select :especialidade_id, @especialidades, :id, :nome,
-                                   { include_blank: 'Não informar' }, class: "form-input" %>
-      </div>
-      <div class="form-field">
-        <%= form.label :estabelecimento_id, class: "form-label" %>
-        <%= form.select :estabelecimento_id,
-                        [['Cadastrar novo estabelecimento', novo]] + @estabelecimentos.map { |e| [e.nome, e.id] },
-                        { include_blank: 'Não informar' }, class: "form-input" %>
-      </div>
-    </div>
-
-    <div class="form-field">
-      <%= form.label :estabelecimento_nome, class: "form-label" %>
-      <%= form.text_field :estabelecimento_nome, class: "form-input" %>
-      <span class="form-hint">Usado ao cadastrar um novo estabelecimento.</span>
-    </div>
-
-    <div class="form-field">
-      <%= form.label :observacoes, class: "form-label" %>
-      <%= form.text_area :observacoes, class: "form-input", rows: 3 %>
-    </div>
-
-    <% if revisao.receita_possivel? %>
-      <fieldset class="mt-8 border-t border-paper-line pt-6">
-        <legend class="text-lg font-semibold text-brand-900">Consulta da receita</legend>
-        <p class="mb-4 text-sm text-slate-600">Usada apenas quando o tipo for Receita.</p>
+    <section aria-labelledby="dados-do-documento">
+      <h2 id="dados-do-documento" class="mb-3 text-lg font-semibold text-brand-900">Documento</h2>
+      <div class="card-padded">
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="form-field">
-            <%= form.label :consulta_id, class: "form-label" %>
-            <%= form.select :consulta_id,
-                            [['Criar nova consulta', novo]] +
-                              @consultas.map { |c| ["#{c.motivo} · #{l c.realizada_em.to_date}", c.id] },
-                            {}, class: "form-input" %>
+            <%= form.label :tipo, class: "form-label" %>
+            <%= form.select :tipo, opcoes_de_tipo_de_documento, { include_blank: 'Sem tipo' }, class: "form-input",
+                            data: { secoes_por_tipo_target: 'tipo', action: 'secoes-por-tipo#alternar' } %>
           </div>
           <div class="form-field">
-            <%= form.label :agendamento_id, 'Agendamento da nova consulta', class: "form-label" %>
-            <%= form.select :agendamento_id,
-                            @agendamentos_livres.map { |a| ["#{a.motivo} · #{l a.inicio_em.to_date}", a.id] },
-                            { include_blank: 'Sem agendamento' }, class: "form-input" %>
-          </div>
-          <div class="form-field">
-            <%= form.label :consulta_motivo, class: "form-label" %>
-            <%= form.text_field :consulta_motivo, class: "form-input" %>
-          </div>
-          <div class="form-field">
-            <%= form.label :consulta_data, class: "form-label" %>
-            <%= form.date_field :consulta_data, class: "form-input" %>
+            <%= form.label :emitido_em, class: "form-label" %>
+            <%= form.date_field :emitido_em, class: "form-input" %>
           </div>
         </div>
-      </fieldset>
 
-      <section class="mt-8 border-t border-paper-line pt-6" aria-labelledby="medicamentos-lidos">
-        <h2 id="medicamentos-lidos" class="text-lg font-semibold text-brand-900">Medicamentos</h2>
-        <% if @documento.prescricoes.any? %>
-          <p class="mt-1 text-sm text-amber-800">
-            Esta receita já tem prescrições. Marque apenas os medicamentos que ainda não foram registrados.
-          </p>
+        <fieldset class="form-field">
+          <legend class="form-label">Profissional</legend>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="form-field">
+              <%= form.label :profissional_id, 'Cadastro', class: "form-label" %>
+              <%= form.select :profissional_id,
+                              [['Cadastrar novo profissional', novo]] + @profissionais.map { |p| [p.identificacao, p.id] },
+                              { include_blank: 'Não informar' }, class: "form-input" %>
+            </div>
+            <div class="form-field">
+              <%= form.label :profissional_nome, 'Nome', class: "form-label" %>
+              <%= form.text_field :profissional_nome, class: "form-input" %>
+            </div>
+            <div class="form-field">
+              <%= form.label :profissional_registro, 'Registro', class: "form-label" %>
+              <%= form.text_field :profissional_registro, class: "form-input", placeholder: "CRM-SP 123456" %>
+            </div>
+          </div>
+          <span class="form-hint">Nome e registro são usados ao cadastrar um novo profissional.</span>
+        </fieldset>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="form-field">
+            <%= form.label :especialidade_id, class: "form-label" %>
+            <%= form.collection_select :especialidade_id, @especialidades, :id, :nome,
+                                       { include_blank: 'Não informar' }, class: "form-input" %>
+          </div>
+          <div class="form-field">
+            <%= form.label :estabelecimento_id, class: "form-label" %>
+            <%= form.select :estabelecimento_id,
+                            [['Cadastrar novo estabelecimento', novo]] + @estabelecimentos.map { |e| [e.nome, e.id] },
+                            { include_blank: 'Não informar' }, class: "form-input" %>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <%= form.label :estabelecimento_nome, class: "form-label" %>
+          <%= form.text_field :estabelecimento_nome, class: "form-input" %>
+          <span class="form-hint">Usado ao cadastrar um novo estabelecimento.</span>
+        </div>
+
+        <div class="form-field">
+          <%= form.label :observacoes, class: "form-label" %>
+          <%= form.text_area :observacoes, class: "form-input", rows: 3 %>
+        </div>
+      </div>
+    </section>
+
+    <% if revisao.agendamento_possivel? %>
+      <section class="mt-8" aria-labelledby="agendamentos-lidos"
+               data-secoes-por-tipo-target="secao" data-tipo="agendamento">
+        <h2 id="agendamentos-lidos" class="text-lg font-semibold text-brand-900">Agendamentos</h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Cada um é criado ou vinculado a um agendamento existente.
+        </p>
+        <% if revisao.agendamentos.empty? %>
+          <p class="mt-2 text-sm text-slate-600">A IA não encontrou agendamentos neste documento.</p>
         <% end %>
+
+        <% do_documento = [['O mesmo do documento', RevisaoDeLeitura::DO_DOCUMENTO]] %>
+        <%= form.fields_for :agendamentos, revisao.agendamentos do |campos| %>
+          <% numero = campos.index + 1 %>
+          <% lido = campos.object %>
+          <fieldset class="card-padded mt-4">
+            <legend class="sr-only">Agendamento <%= numero %></legend>
+            <%= campos.hidden_field :profissional_lido %>
+            <%= campos.hidden_field :estabelecimento_lido %>
+            <label class="mb-3 flex items-center gap-2 font-medium text-brand-900">
+              <%= campos.check_box :incluir %>
+              Registrar agendamento <%= numero %>: <%= lido.motivo.presence || 'sem motivo' %>
+            </label>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="form-field sm:col-span-2">
+                <%= campos.label :vinculado_id, "Agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :vinculado_id,
+                                  [['Criar novo agendamento', novo]] +
+                                    @agendamentos_da_pessoa.map { |a| ["#{a.motivo} · #{l a.inicio_em, format: :short}", a.id] },
+                                  {}, class: "form-input" %>
+                <span class="form-hint">Os campos abaixo são usados ao criar um novo agendamento.</span>
+              </div>
+              <div class="form-field">
+                <%= campos.label :motivo, "Motivo do agendamento #{numero}", class: "form-label" %>
+                <%= campos.text_field :motivo, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :status, "Situação do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :status, RevisaoDeLeitura::AgendamentoLido::STATUS.map { |status| [status.humanize, status] },
+                                  {}, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :data, "Data do agendamento #{numero}", class: "form-label" %>
+                <%= campos.date_field :data, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :horario, "Horário do agendamento #{numero}", class: "form-label" %>
+                <%= campos.time_field :horario, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :profissional_id, "Profissional do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :profissional_id, do_documento + @profissionais.map { |p| [p.identificacao, p.id] },
+                                  { include_blank: 'Não informar' }, class: "form-input" %>
+                <% if lido.profissional_lido.present? %>
+                  <span class="form-hint">Lido: <%= lido.profissional_lido %></span>
+                <% end %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :especialidade_id, "Especialidade do agendamento #{numero}", class: "form-label" %>
+                <%= campos.collection_select :especialidade_id, @especialidades, :id, :nome,
+                                             { include_blank: 'Não informar' }, class: "form-input" %>
+              </div>
+              <div class="form-field sm:col-span-2">
+                <%= campos.label :estabelecimento_id, "Estabelecimento do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :estabelecimento_id, do_documento + @estabelecimentos.map { |e| [e.nome, e.id] },
+                                  { include_blank: 'Não informar' }, class: "form-input" %>
+                <% if lido.estabelecimento_lido.present? %>
+                  <span class="form-hint">Lido: <%= lido.estabelecimento_lido %></span>
+                <% end %>
+              </div>
+            </div>
+          </fieldset>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if revisao.receita_possivel? %>
+      <div data-secoes-por-tipo-target="secao" data-tipo="receita">
+        <section class="mt-8" aria-labelledby="consulta-da-receita">
+          <h2 id="consulta-da-receita" class="mb-4 text-lg font-semibold text-brand-900">Consulta da receita</h2>
+          <div class="card-padded">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="form-field">
+                <%= form.label :consulta_id, class: "form-label" %>
+                <%= form.select :consulta_id,
+                                [['Criar nova consulta', novo]] +
+                                  @consultas.map { |c| ["#{c.motivo} · #{l c.realizada_em.to_date}", c.id] },
+                                {}, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= form.label :agendamento_id, 'Agendamento da nova consulta', class: "form-label" %>
+                <%= form.select :agendamento_id,
+                                @agendamentos_livres.map { |a| ["#{a.motivo} · #{l a.inicio_em.to_date}", a.id] },
+                                { include_blank: 'Sem agendamento' }, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= form.label :consulta_motivo, class: "form-label" %>
+                <%= form.text_field :consulta_motivo, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= form.label :consulta_data, class: "form-label" %>
+                <%= form.date_field :consulta_data, class: "form-input" %>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-8" aria-labelledby="medicamentos-lidos">
+          <h2 id="medicamentos-lidos" class="text-lg font-semibold text-brand-900">Medicamentos</h2>
+          <% if @documento.prescricoes.any? %>
+            <p class="mt-1 text-sm text-amber-800">
+              Esta receita já tem prescrições. Marque apenas os medicamentos que ainda não foram registrados.
+            </p>
+      
+      </div>
+    <% end %>
         <% if revisao.itens.empty? %>
           <p class="mt-2 text-sm text-slate-600">A IA não encontrou medicamentos neste documento.</p>
         <% end %>

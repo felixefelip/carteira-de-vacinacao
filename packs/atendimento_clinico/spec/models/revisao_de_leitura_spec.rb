@@ -66,10 +66,10 @@ describe RevisaoDeLeitura do
 
     it 'não salva nada quando um medicamento está incompleto', :aggregate_failures do
       revisao = described_class.preenchida(leitura)
-      revisao.itens.first.posologia = ''
+      revisao.itens.first.inicio_em = nil
 
       expect(revisao.salvar).to be false
-      expect(revisao.errors.full_messages).to include('Medicamento 1: Posologia não pode ficar em branco')
+      expect(revisao.errors.full_messages).to include('Medicamento 1: Início do tratamento não pode ficar em branco')
       expect(Profissional.count).to eq 0
       expect(leitura.reload).to be_aguardando_revisao
     end
@@ -79,6 +79,78 @@ describe RevisaoDeLeitura do
       revisao.estabelecimento_id = FactoryBot.create(:estabelecimento).id.to_s
 
       expect(revisao.salvar).to be false
+    end
+  end
+
+  context 'with um documento que marca dois agendamentos' do
+    let(:documento) { FactoryBot.create(:documento, pessoa:, tipo: :agendamento) }
+    let(:leitura) do
+      dados = FactoryBot.attributes_for(:leitura_de_documento, :aguardando_revisao)[:dados]
+      agendamentos = [
+        { motivo: 'Consulta de Cardiologia', data: '2026-09-10', horario: '14:30', profissional_nome: 'Ana Souza',
+          especialidade: 'Cardiologia', estabelecimento: nil },
+        { motivo: 'Ecocardiograma', data: '2026-09-17', horario: '8:00', profissional_nome: 'Dr. Paulo Lima',
+          especialidade: nil, estabelecimento: 'Hospital Central' },
+      ]
+      FactoryBot.create(
+        :leitura_de_documento, :aguardando_revisao,
+        documento:, dados: dados.merge(tipo_identificado: 'agendamento', medicamentos: [], agendamentos:)
+      )
+    end
+
+    it 'sugere um agendamento planejado para cada atendimento lido', :aggregate_failures do
+      primeiro, segundo = described_class.preenchida(leitura).agendamentos
+
+      expect(primeiro).to have_attributes(
+        vinculado_id: 'novo', data: Date.new(2026, 9, 10), horario: '14:30', status: 'planejado',
+        profissional_id: 'documento', estabelecimento_id: 'documento', especialidade_id: cardiologia.id.to_s
+      )
+      expect(segundo).to have_attributes(
+        motivo: 'Ecocardiograma', horario: '08:00', profissional_id: nil, profissional_lido: 'Dr. Paulo Lima',
+        estabelecimento_lido: 'Hospital Central'
+      )
+    end
+
+    it 'cria os dois agendamentos e vincula ao documento', :aggregate_failures do
+      expect(described_class.preenchida(leitura).salvar).to be true
+
+      primeiro, segundo = documento.reload.agendamentos.order(:inicio_em)
+      expect(primeiro).to have_attributes(
+        pessoa:, status: 'planejado', motivo: 'Consulta de Cardiologia',
+        inicio_em: Time.zone.local(2026, 9, 10, 14, 30), profissional: documento.profissional,
+        estabelecimento: documento.estabelecimento, especialidade: cardiologia
+      )
+      expect(segundo).to have_attributes(
+        motivo: 'Ecocardiograma', inicio_em: Time.zone.local(2026, 9, 17, 8), profissional: nil, estabelecimento: nil,
+      )
+      expect(Consulta.count).to eq 0
+    end
+
+    it 'vincula o agendamento que já existe no dia e cria só o outro', :aggregate_failures do
+      existente = FactoryBot.create(:agendamento, pessoa:, inicio_em: Time.zone.local(2026, 9, 10, 9))
+      revisao = described_class.preenchida(leitura)
+
+      expect(revisao.agendamentos.map(&:vinculado_id)).to eq [existente.id.to_s, 'novo']
+      expect(revisao.salvar).to be true
+      expect(documento.reload.agendamentos).to include(existente)
+      expect(Agendamento.count).to eq 2
+    end
+
+    it 'usa o tipo identificado pela IA quando o documento foi enviado sem tipo', :aggregate_failures do
+      documento.update!(tipo: nil)
+      revisao = described_class.preenchida(leitura)
+
+      expect(revisao.tipo).to eq 'agendamento'
+      expect(revisao.salvar).to be true
+      expect(documento.reload.agendamentos.count).to eq 2
+    end
+
+    it 'deixa de fora o agendamento desmarcado' do
+      revisao = described_class.preenchida(leitura)
+      revisao.agendamentos.last.incluir = false
+      revisao.salvar
+
+      expect(documento.reload.agendamentos.map(&:motivo)).to eq ['Consulta de Cardiologia']
     end
   end
 end

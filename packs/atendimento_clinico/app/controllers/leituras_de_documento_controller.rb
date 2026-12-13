@@ -53,15 +53,19 @@ class LeiturasDeDocumentoController < ApplicationController
   def carregar_opcoes_da_revisao
     @medicamentos = Medicamento.da_conta(Current.user).order(:nome)
     @consultas = Consulta.where(pessoa_id: Current.pessoa.id).order(realizada_em: :desc)
-    @agendamentos_livres = Agendamento.where(pessoa_id: Current.pessoa.id).where.missing(:consulta)
-      .where.not(status: :cancelado).order(inicio_em: :desc)
+    @agendamentos_da_pessoa = Agendamento.where(pessoa_id: Current.pessoa.id).where.not(status: :cancelado)
+      .order(inicio_em: :desc)
+    @agendamentos_livres = @agendamentos_da_pessoa.where.missing(:consulta)
   end
 
   def revisao_params
     params.expect(
       revisao_de_leitura: [
         *RevisaoDeLeitura.attribute_names,
-        { itens_attributes: [RevisaoDeLeitura::Item.attribute_names] },
+        {
+          itens_attributes: [RevisaoDeLeitura::Item.attribute_names],
+          agendamentos_attributes: [RevisaoDeLeitura::AgendamentoLido.attribute_names],
+        },
       ],
     )
   end

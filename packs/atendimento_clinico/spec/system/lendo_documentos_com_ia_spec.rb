@@ -39,6 +39,35 @@ describe 'Lendo documentos com IA', type: :feature do
     expect(user.reload.leitura_por_ia_autorizada_em).to be_present
   end
 
+  it 'cria os agendamentos planejados marcados no documento', :aggregate_failures do
+    documento.update!(tipo: :agendamento)
+    dados.merge!(
+      tipo_identificado: 'agendamento', medicamentos: [],
+      agendamentos: [
+        { motivo: 'Consulta de Cardiologia', data: '2026-09-10', horario: '8:15', profissional_nome: nil,
+          especialidade: 'Cardiologia', estabelecimento: nil },
+        { motivo: 'Eletrocardiograma', data: '2026-09-10', horario: '9:00', profissional_nome: nil,
+          especialidade: nil, estabelecimento: nil },
+      ]
+    )
+    visit documento_path(documento)
+    check 'Autorizo o envio dos arquivos'
+    click_button 'Ler com IA'
+    perform_enqueued_jobs
+    visit current_path
+
+    expect(page).to have_select('Agendamento 1', selected: 'Criar novo agendamento')
+    expect(page).to have_field('Horário do agendamento 1', with: '08:15')
+    expect(page).to have_field('Motivo do agendamento 2', with: 'Eletrocardiograma')
+    expect(page).to have_no_content('Consulta da receita')
+    click_button 'Salvar documento revisado'
+
+    expect(page).to have_content 'Leitura revisada e salva.'
+    expect(page).to have_link('Consulta de Cardiologia').and have_link('Eletrocardiograma')
+    expect(documento.reload.agendamentos.order(:inicio_em).map(&:inicio_em))
+      .to eq [Time.zone.local(2026, 9, 10, 8, 15), Time.zone.local(2026, 9, 10, 9)]
+  end
+
   it 'mostra o erro e permite tentar de novo' do
     allow(leitor).to receive(:ler).and_raise(LeitorDeDocumentos::LeituraImpossivel, 'Arquivo ilegível.')
     visit documento_path(documento)
