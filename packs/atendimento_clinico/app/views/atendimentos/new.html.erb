@@ -1,0 +1,10 @@
+<div class="mx-auto max-w-2xl">
+  <div class="page-header">
+    <h1 class="page-title"><%= @atendimento.realizado? ? 'Registrar atendimento realizado' : 'Novo agendamento' %></h1>
+    <p class="page-subtitle">Atendimento de <%= Current.pessoa.nome %>.</p>
+  </div>
+
+  <div class="card-padded">
+    <%= render 'form', atendimento: @atendimento %>
+  </div>
+</div>

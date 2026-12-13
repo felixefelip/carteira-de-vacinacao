@@ -17,9 +17,9 @@ describe 'Filtrando atendimentos', type: :feature do
 
   before { entra_na_conta }
 
-  it 'filtra agendamentos por período, cadastros clínicos, situação e pagamento', :aggregate_failures do
+  it 'filtra atendimentos por período, cadastros clínicos, situação e pagamento', :aggregate_failures do
     cria_agendamentos
-    visit agendamentos_path
+    visit atendimentos_path
 
     preenche_periodo
     select 'Dra. Ana · Cardiologia', from: 'Profissional'
@@ -37,19 +37,15 @@ describe 'Filtrando atendimentos', type: :feature do
     expect(page).to have_content('Retorno cardiológico').and have_content('Avaliação neurológica')
   end
 
-  it 'filtra consultas por período, profissional, especialidade e estabelecimento', :aggregate_failures do
-    cria_consultas
-    visit consultas_path
+  it 'filtra atendimentos pelo tipo', :aggregate_failures do
+    cria_agendamentos
+    visit atendimentos_path
 
-    preenche_periodo
-    select 'Dra. Ana · Cardiologia', from: 'Profissional'
-    select 'Cardiologia', from: 'Especialidade'
-    select 'Clínica Central', from: 'Estabelecimento'
+    select 'Exame', from: 'Tipo'
     click_button 'Filtrar'
 
-    expect(page).to have_content 'Consulta cardiológica'
-    expect(page).to have_no_content 'Consulta neurológica'
-    expect(page).to have_link 'Limpar filtros'
+    expect(page).to have_content 'Avaliação neurológica'
+    expect(page).to have_no_content 'Retorno cardiológico'
   end
 
   def cria_agendamentos
@@ -59,9 +55,10 @@ describe 'Filtrando atendimentos', type: :feature do
 
   def cria_agendamento_cardiologico
     FactoryBot.create(
-      :agendamento,
+      :atendimento,
       **referencias_cardiologicas,
       motivo: 'Retorno cardiológico',
+      tipo: :retorno,
       inicio_em: Time.zone.local(2026, 9, 20, 14),
       status: :realizado,
       pago_em: Date.new(2026, 9, 20),
@@ -70,33 +67,11 @@ describe 'Filtrando atendimentos', type: :feature do
 
   def cria_agendamento_neurologico
     FactoryBot.create(
-      :agendamento,
+      :atendimento,
       **referencias_neurologicas,
       motivo: 'Avaliação neurológica',
+      tipo: :exame,
       inicio_em: Time.zone.local(2026, 10, 20, 14),
-    )
-  end
-
-  def cria_consultas
-    cria_consulta_cardiologica
-    cria_consulta_neurologica
-  end
-
-  def cria_consulta_cardiologica
-    FactoryBot.create(
-      :consulta,
-      **referencias_cardiologicas,
-      motivo: 'Consulta cardiológica',
-      realizada_em: Time.zone.local(2026, 9, 20, 14),
-    )
-  end
-
-  def cria_consulta_neurologica
-    FactoryBot.create(
-      :consulta,
-      **referencias_neurologicas,
-      motivo: 'Consulta neurológica',
-      realizada_em: Time.zone.local(2026, 10, 20, 14),
     )
   end
 

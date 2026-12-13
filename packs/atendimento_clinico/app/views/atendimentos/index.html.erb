@@ -1,0 +1,87 @@
+<div class="page-header flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Atendimentos de <%= Current.pessoa.nome %></h1>
+    <p class="page-subtitle">Consultas, exames e procedimentos planejados, agendados e realizados.</p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <%= link_to 'Registrar atendimento realizado', new_atendimento_path(status: :realizado), class: "btn-secondary" %>
+    <%= link_to 'Novo agendamento', new_atendimento_path, class: "btn-primary" %>
+  </div>
+</div>
+
+<%= render 'atendimentos/filtros', url: atendimentos_path, filtros: @filtros, filtros_ativos: @filtros_ativos %>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Data e horário</th>
+        <th scope="col">Atendimento</th>
+        <th scope="col">Valor</th>
+        <th scope="col">Situação</th>
+        <th scope="col">Pagamento</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% if @atendimentos.empty? %>
+        <tr>
+          <td colspan="6" class="table-empty">
+            <%= @filtros_ativos ? 'Nenhum atendimento encontrado com esses filtros.' : 'Nenhum atendimento cadastrado para esta pessoa.' %>
+          </td>
+        </tr>
+      <% end %>
+
+      <% @atendimentos.each do |atendimento| %>
+        <tr>
+          <td class="whitespace-nowrap text-slate-700">
+            <%= l atendimento.inicio_em, format: :short %>
+            <% if atendimento.duracao_minutos.present? %>
+              <span class="meta"><%= atendimento.duracao_minutos %> minutos</span>
+            <% end %>
+          </td>
+
+          <td>
+            <%= link_to atendimento.motivo, atendimento_path(atendimento), class: "font-medium text-slate-900 hover:underline" %>
+            <% detalhes = [atendimento.tipo && rotulo_do_tipo_de_atendimento(atendimento.tipo), atendimento.especialidade&.nome,
+                           atendimento.profissional&.nome, atendimento.estabelecimento&.nome].compact_blank %>
+            <span class="meta"><%= detalhes.any? ? detalhes.join(' · ') : 'Sem detalhes adicionais' %></span>
+
+            <% if atendimento.documentos.any? %>
+              <span class="meta">
+                <% atendimento.documentos.each do |documento| %>
+                  <%= link_to identificacao_do_documento(documento), documento_path(documento), class: "link mr-2" %>
+                <% end %>
+              </span>
+            <% end %>
+          </td>
+
+          <td class="cell-numeric whitespace-nowrap">
+            <%= atendimento.valor.present? ? number_to_currency(atendimento.valor) : '—' %>
+          </td>
+
+          <td>
+            <span class="<%= classe_do_status_do_atendimento(atendimento) %>"><%= rotulo_do_status_do_atendimento(atendimento.status) %></span>
+          </td>
+
+          <td>
+            <% if atendimento.pago? %>
+              <span class="badge-success">Pago</span>
+              <span class="meta"><%= l atendimento.pago_em %></span>
+            <% else %>
+              <span class="badge-neutral">Não pago</span>
+            <% end %>
+          </td>
+
+          <td>
+            <div class="flex justify-end">
+              <%= link_to 'Editar', edit_atendimento_path(atendimento), class: "btn-secondary btn-sm" %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,4 +1,4 @@
-<%= form_with(model: [consulta, prescricao]) do |form| %>
+<%= form_with(model: [atendimento, prescricao]) do |form| %>
   <% if prescricao.errors.any? %>
     <div id="error_explanation">
       <h2>Não foi possível salvar. Corrija os campos abaixo:</h2>
@@ -16,7 +16,7 @@
                                { prompt: 'Selecione um medicamento' }, class: "form-input", required: true %>
     <span class="form-hint">
       Não encontrou a referência?
-      <%= link_to 'Cadastre um medicamento', new_medicamento_path(consulta_id: consulta, documento_id: prescricao.documento_id), class: "link" %>.
+      <%= link_to 'Cadastre um medicamento', new_medicamento_path(atendimento_id: atendimento, documento_id: prescricao.documento_id), class: "link" %>.
     </span>
   </div>
 
@@ -60,6 +60,6 @@
 
   <div class="form-actions">
     <%= form.submit class: "btn-primary" %>
-    <%= link_to 'Voltar', prescricao.documento || consulta, class: "link-muted text-sm" %>
+    <%= link_to 'Voltar', prescricao.documento || atendimento, class: "link-muted text-sm" %>
   </div>
 <% end %>

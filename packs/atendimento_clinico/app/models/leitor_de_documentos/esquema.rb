@@ -29,10 +29,10 @@ class LeitorDeDocumentos
     AGENDAMENTO = {
       type: 'object',
       additionalProperties: false,
-      required: %w[motivo data horario profissional_nome especialidade estabelecimento],
+      required: %w[motivo tipo data horario profissional_nome especialidade estabelecimento],
       properties: {
-        motivo: TEXTO, data: TEXTO, horario: TEXTO, profissional_nome: TEXTO, especialidade: TEXTO,
-        estabelecimento: TEXTO
+        motivo: TEXTO, tipo: { type: 'string', enum: ['', *Atendimento.tipos.keys] }, data: TEXTO, horario: TEXTO,
+        profissional_nome: TEXTO, especialidade: TEXTO, estabelecimento: TEXTO
       },
     }.freeze
 

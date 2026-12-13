@@ -43,19 +43,13 @@
         <dt class="text-xs text-slate-500">Estabelecimento</dt>
         <dd class="mt-0.5 text-slate-800"><%= @documento.estabelecimento&.nome || 'Não informado' %></dd>
       </div>
-      <% if @documento.consulta.present? %>
+      <% if @documento.atendimentos.any? %>
         <div>
-          <dt class="text-xs text-slate-500">Consulta</dt>
-          <dd class="mt-0.5"><%= link_to @documento.consulta.motivo, consulta_path(@documento.consulta), class: "link" %></dd>
-        </div>
-      <% end %>
-      <% if @documento.agendamentos.any? %>
-        <div>
-          <dt class="text-xs text-slate-500"><%= @documento.agendamentos.many? ? 'Agendamentos' : 'Agendamento' %></dt>
-          <% @documento.agendamentos.sort_by(&:inicio_em).each do |agendamento| %>
+          <dt class="text-xs text-slate-500"><%= @documento.atendimentos.many? ? 'Atendimentos' : 'Atendimento' %></dt>
+          <% @documento.atendimentos.sort_by(&:inicio_em).each do |atendimento| %>
             <dd class="mt-0.5">
-              <%= link_to agendamento.motivo, agendamento_path(agendamento), class: "link" %>
-              <span class="text-slate-500">· <%= l agendamento.inicio_em, format: :short %></span>
+              <%= link_to atendimento.motivo, atendimento_path(atendimento), class: "link" %>
+              <span class="text-slate-500">· <%= l atendimento.inicio_em, format: :short %></span>
             </dd>
           <% end %>
         </div>
@@ -77,18 +71,19 @@
         <h2 id="prescricoes-da-receita" class="text-lg font-semibold text-brand-900">Prescrições</h2>
         <p class="mt-1 text-sm text-slate-500">Medicamentos indicados nesta receita.</p>
       </div>
-      <% if @documento.consulta.present? %>
-        <%= link_to 'Adicionar prescrição', new_consulta_prescricao_path(@documento.consulta, documento_id: @documento),
+      <% atendimento_da_receita = @documento.atendimentos.min_by(&:inicio_em) %>
+      <% if atendimento_da_receita %>
+        <%= link_to 'Adicionar prescrição', new_atendimento_prescricao_path(atendimento_da_receita, documento_id: @documento),
                     class: "btn-secondary btn-sm" %>
       <% end %>
     </div>
 
-    <% if @documento.consulta.present? %>
-      <%= render 'prescricoes/tabela', prescricoes: @prescricoes, contexto: :consulta %>
+    <% if atendimento_da_receita %>
+      <%= render 'prescricoes/tabela', prescricoes: @prescricoes, contexto: :atendimento %>
     <% else %>
       <p class="text-sm text-slate-600">
         Para registrar os medicamentos,
-        <%= link_to 'vincule esta receita a uma consulta', edit_documento_path(@documento), class: "link" %>.
+        <%= link_to 'vincule esta receita a um atendimento', edit_documento_path(@documento), class: "link" %>.
       </p>
     <% end %>
   </section>

@@ -1,14 +1,9 @@
 pt-BR:
-  agendamentos:
+  atendimentos:
     create:
-      success: Agendamento cadastrado com sucesso.
+      success: Atendimento cadastrado com sucesso.
     update:
-      success: Agendamento atualizado com sucesso.
-  consultas:
-    create:
-      success: Consulta registrada com sucesso.
-    update:
-      success: Consulta atualizada com sucesso.
+      success: Atendimento atualizado com sucesso.
   documentos:
     create:
       success: Documento adicionado com sucesso.
@@ -48,8 +43,7 @@ pt-BR:
       success: Estabelecimento atualizado com sucesso.
   activerecord:
     models:
-      agendamento: Agendamento
-      consulta: Consulta
+      atendimento: Atendimento
       documento: Documento
       medicamento: Medicamento
       prescricao: Prescrição
@@ -57,26 +51,30 @@ pt-BR:
       profissional: Profissional
       estabelecimento: Estabelecimento
     attributes:
-      agendamento:
+      atendimento:
+        tipo: Tipo
+        tipos:
+          consulta: Consulta
+          exame: Exame
+          procedimento: Procedimento
+          retorno: Retorno
+        status: Situação
+        statuses:
+          planejado: Planejado
+          agendado: Agendado
+          realizado: Realizado
+          cancelado: Cancelado
         inicio_em: Data e horário
         duracao_minutos: Duração em minutos
         motivo: Motivo do atendimento
         especialidade: Especialidade
-        profissional_nome: Profissional
-        estabelecimento_nome: Estabelecimento
+        profissional: Profissional
+        estabelecimento: Estabelecimento
         observacoes: Observações
-        status: Situação
         valor: Valor
         pago_em: Pago em
-      consulta:
-        realizada_em: Data e horário
-        motivo: Motivo da consulta
-        especialidade: Especialidade
-        profissional_nome: Profissional
-        estabelecimento_nome: Estabelecimento
         resumo: Resumo clínico
         orientacoes: Orientações
-        agendamento: Agendamento
       documento:
         tipo: Tipo
         tipos:
@@ -88,8 +86,7 @@ pt-BR:
           outros: Outros
         emitido_em: Data do documento
         observacoes: Observações
-        consulta: Consulta
-        agendamento: Agendamento
+        atendimentos: Atendimentos
         profissional: Profissional
         especialidade: Especialidade
         estabelecimento: Estabelecimento
@@ -131,10 +128,9 @@ pt-BR:
         especialidade_id: Especialidade
         estabelecimento_id: Estabelecimento
         estabelecimento_nome: Nome do estabelecimento
-        consulta_id: Consulta
-        consulta_motivo: Motivo da consulta
-        consulta_data: Data da consulta
-        agendamento_id: Agendamento
+        atendimento_id: Atendimento
+        atendimento_motivo: Motivo do atendimento
+        atendimento_data: Data do atendimento
       revisao_de_leitura/item:
         medicamento_id: Medicamento
         medicamento_nome: Nome do medicamento
@@ -146,7 +142,8 @@ pt-BR:
         termino_em: Término do tratamento
         orientacoes: Orientações
       revisao_de_leitura/agendamento_lido:
-        vinculado_id: Agendamento
+        vinculado_id: Atendimento
+        tipo: Tipo
         motivo: Motivo
         data: Data
         horario: Horário

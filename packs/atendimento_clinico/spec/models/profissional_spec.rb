@@ -4,8 +4,7 @@ RSpec.describe Profissional, type: :model do
   describe 'associations' do
     it { should belong_to(:user).required }
     it { should belong_to(:especialidade).optional }
-    it { should have_many(:agendamentos).dependent(:restrict_with_exception) }
-    it { should have_many(:consultas).dependent(:restrict_with_exception) }
+    it { should have_many(:atendimentos).dependent(:restrict_with_exception) }
   end
 
   describe 'validations' do

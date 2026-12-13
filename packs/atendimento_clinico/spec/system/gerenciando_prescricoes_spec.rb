@@ -2,15 +2,15 @@ require 'rails_helper'
 require 'capybara/rspec'
 
 describe 'Gerenciando prescrições', type: :feature do
-  it 'cadastra um medicamento e acompanha o tratamento registrado na consulta', :aggregate_failures do
+  it 'cadastra um medicamento e acompanha o tratamento registrado no atendimento', :aggregate_failures do
     travel_to Time.zone.local(2026, 9, 17, 10) do
       cadastra_a_conta
       FactoryBot.create(
-        :consulta,
+        :atendimento, :realizado,
         pessoa: User.last.pessoa_titular,
         motivo: 'Acompanhamento da pressão',
-        realizada_em: Time.zone.local(2026, 9, 16, 14),
-        resumo: 'Pressão arterial acima da meta.',
+        inicio_em: Time.zone.local(2026, 9, 16, 14),
+        resumo: 'Pressão arterial acima da meta.'
       )
 
       cadastra_medicamento
@@ -37,13 +37,13 @@ describe 'Gerenciando prescrições', type: :feature do
 
   it 'isola os tratamentos pelo perfil ativo', :aggregate_failures do
     cadastra_a_conta
-    consulta = FactoryBot.create(:consulta, pessoa: User.last.pessoa_titular)
-    FactoryBot.create(:prescricao, consulta:)
+    atendimento = FactoryBot.create(:atendimento, :realizado, pessoa: User.last.pessoa_titular)
+    FactoryBot.create(:prescricao, atendimento:)
     FactoryBot.create(:pessoa, user: User.last, nome: 'João')
 
     click_link 'Gerenciar pessoas', visible: :all
     within('tr', text: 'João') { click_button 'Ver caderneta' }
-    click_link 'Consultas'
+    click_link 'Atendimentos'
     click_link 'Tratamentos'
 
     expect(page).to have_content 'Tratamentos de João'
@@ -60,8 +60,8 @@ describe 'Gerenciando prescrições', type: :feature do
   end
 
   def acessa_cadastro_de_medicamento_pela_prescricao
-    click_link 'Consultas'
-    click_link 'Ver consulta'
+    click_link 'Atendimentos'
+    click_link 'Acompanhamento da pressão'
     expect(page).to have_content 'Pressão arterial acima da meta.'
     click_link 'Nova prescrição'
     expect(page).to have_content 'Cadastre o primeiro medicamento'

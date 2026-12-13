@@ -113,7 +113,7 @@
                data-secoes-por-tipo-target="secao" data-tipo="agendamento">
         <h2 id="agendamentos-lidos" class="text-lg font-semibold text-brand-900">Agendamentos</h2>
         <p class="mt-1 text-sm text-slate-600">
-          Cada um é criado ou vinculado a um agendamento existente.
+          Cada um é criado ou vinculado a um atendimento existente.
         </p>
         <% if revisao.agendamentos.empty? %>
           <p class="mt-2 text-sm text-slate-600">A IA não encontrou agendamentos neste documento.</p>
@@ -135,10 +135,9 @@
               <div class="form-field sm:col-span-2">
                 <%= campos.label :vinculado_id, "Agendamento #{numero}", class: "form-label" %>
                 <%= campos.select :vinculado_id,
-                                  [['Criar novo agendamento', novo]] +
-                                    @agendamentos_da_pessoa.map { |a| ["#{a.motivo} · #{l a.inicio_em, format: :short}", a.id] },
+                                  [['Criar novo atendimento', novo]] + @atendimentos.map { |a| [a.identificacao, a.id] },
                                   {}, class: "form-input" %>
-                <span class="form-hint">Os campos abaixo são usados ao criar um novo agendamento.</span>
+                <span class="form-hint">Os campos abaixo são usados ao criar um novo atendimento.</span>
               </div>
               <div class="form-field">
                 <%= campos.label :motivo, "Motivo do agendamento #{numero}", class: "form-label" %>
@@ -146,8 +145,12 @@
               </div>
               <div class="form-field">
                 <%= campos.label :status, "Situação do agendamento #{numero}", class: "form-label" %>
-                <%= campos.select :status, RevisaoDeLeitura::AgendamentoLido::STATUS.map { |status| [status.humanize, status] },
+                <%= campos.select :status, RevisaoDeLeitura::AgendamentoLido::STATUS.map { |status| [rotulo_do_status_do_atendimento(status), status] },
                                   {}, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :tipo, "Tipo do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :tipo, opcoes_de_tipo_de_atendimento, { include_blank: 'Sem tipo' }, class: "form-input" %>
               </div>
               <div class="form-field">
                 <%= campos.label :data, "Data do agendamento #{numero}", class: "form-label" %>
@@ -186,30 +189,25 @@
 
     <% if revisao.receita_possivel? %>
       <div data-secoes-por-tipo-target="secao" data-tipo="receita">
-        <section class="mt-8" aria-labelledby="consulta-da-receita">
-          <h2 id="consulta-da-receita" class="mb-4 text-lg font-semibold text-brand-900">Consulta da receita</h2>
+        <section class="mt-8" aria-labelledby="atendimento-da-receita">
+          <h2 id="atendimento-da-receita" class="text-lg font-semibold text-brand-900">Atendimento da receita</h2>
+          <p class="mt-1 mb-4 text-sm text-slate-600">Um atendimento já cadastrado é marcado como realizado.</p>
           <div class="card-padded">
             <div class="grid gap-4 sm:grid-cols-2">
-              <div class="form-field">
-                <%= form.label :consulta_id, class: "form-label" %>
-                <%= form.select :consulta_id,
-                                [['Criar nova consulta', novo]] +
-                                  @consultas.map { |c| ["#{c.motivo} · #{l c.realizada_em.to_date}", c.id] },
+              <div class="form-field sm:col-span-2">
+                <%= form.label :atendimento_id, class: "form-label" %>
+                <%= form.select :atendimento_id,
+                                [['Criar novo atendimento', novo]] +
+                                  @atendimentos.map { |a| ["#{a.identificacao} · #{rotulo_do_status_do_atendimento(a.status)}", a.id] },
                                 {}, class: "form-input" %>
               </div>
               <div class="form-field">
-                <%= form.label :agendamento_id, 'Agendamento da nova consulta', class: "form-label" %>
-                <%= form.select :agendamento_id,
-                                @agendamentos_livres.map { |a| ["#{a.motivo} · #{l a.inicio_em.to_date}", a.id] },
-                                { include_blank: 'Sem agendamento' }, class: "form-input" %>
+                <%= form.label :atendimento_motivo, class: "form-label" %>
+                <%= form.text_field :atendimento_motivo, class: "form-input" %>
               </div>
               <div class="form-field">
-                <%= form.label :consulta_motivo, class: "form-label" %>
-                <%= form.text_field :consulta_motivo, class: "form-input" %>
-              </div>
-              <div class="form-field">
-                <%= form.label :consulta_data, class: "form-label" %>
-                <%= form.date_field :consulta_data, class: "form-input" %>
+                <%= form.label :atendimento_data, class: "form-label" %>
+                <%= form.date_field :atendimento_data, class: "form-input" %>
               </div>
             </div>
           </div>

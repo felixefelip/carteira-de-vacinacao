@@ -8,7 +8,7 @@ describe 'Gerenciando cadastros clínicos', type: :feature do
     cadastra_profissional
     cadastra_estabelecimento
 
-    click_link 'Agendamentos'
+    click_link 'Atendimentos'
     click_link 'Novo agendamento'
 
     opcao = find_field('Profissional').find('option', text: 'Dra. Ana · Cardiologia')
@@ -19,21 +19,21 @@ describe 'Gerenciando cadastros clínicos', type: :feature do
     fill_in 'Data e horário', with: '2026-09-20T14:30'
     select 'Dra. Ana · Cardiologia', from: 'Profissional'
     select 'Clínica Central', from: 'Estabelecimento'
-    click_button 'Criar Agendamento'
+    click_button 'Criar Atendimento'
 
-    agendamento = Agendamento.find_by!(motivo: 'Consulta cardiológica')
-    expect(agendamento.profissional.nome).to eq('Dra. Ana')
-    expect(agendamento.especialidade.nome).to eq('Cardiologia')
-    expect(agendamento.estabelecimento.nome).to eq('Clínica Central')
+    atendimento = Atendimento.find_by!(motivo: 'Consulta cardiológica')
+    expect(atendimento.profissional.nome).to eq('Dra. Ana')
+    expect(atendimento.especialidade.nome).to eq('Cardiologia')
+    expect(atendimento.estabelecimento.nome).to eq('Clínica Central')
 
-    click_link 'Registrar consulta'
+    click_link 'Editar atendimento'
     expect(page).to have_select('Profissional', selected: 'Dra. Ana · Cardiologia')
     expect(page).to have_select('Especialidade', selected: 'Cardiologia')
     expect(page).to have_select('Estabelecimento', selected: 'Clínica Central')
   end
 
   def cadastra_especialidade
-    click_link 'Agendamentos'
+    click_link 'Atendimentos'
     click_link 'Cadastros clínicos'
     click_link 'Especialidades'
     click_link 'Cadastrar especialidade'

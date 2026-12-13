@@ -58,28 +58,18 @@
 
   <%= render 'cadastros_clinicos/campos_de_atendimento', form: form %>
 
-  <div class="grid gap-4 sm:grid-cols-2">
-    <div class="form-field">
-      <%= form.label :consulta_id, "Consulta", class: "form-label" %>
-      <%= form.select :consulta_id,
-                      @consultas.map { |consulta| ["#{consulta.motivo} · #{l consulta.realizada_em.to_date}", consulta.id] },
-                      { include_blank: 'Sem consulta vinculada' }, class: "form-input" %>
-    </div>
-
-    <fieldset class="form-field">
-      <legend class="form-label">Agendamentos</legend>
-      <% if @agendamentos.any? %>
-        <div class="max-h-48 space-y-1 overflow-y-auto rounded-md border border-paper-line p-3 text-sm">
-          <%= form.collection_check_boxes :agendamento_ids, @agendamentos, :id,
-                                          ->(agendamento) { "#{agendamento.motivo} · #{l agendamento.inicio_em, format: :short}" } do |opcao| %>
-            <label class="flex items-center gap-2 text-slate-700"><%= opcao.check_box %> <%= opcao.text %></label>
-          <% end %>
-        </div>
-      <% else %>
-        <p class="text-sm text-slate-500">Nenhum agendamento cadastrado.</p>
-      <% end %>
-    </fieldset>
-  </div>
+  <fieldset class="form-field">
+    <legend class="form-label">Atendimentos</legend>
+    <% if @atendimentos.any? %>
+      <div class="max-h-48 space-y-1 overflow-y-auto rounded-md border border-paper-line p-3 text-sm">
+        <%= form.collection_check_boxes :atendimento_ids, @atendimentos, :id, :identificacao do |opcao| %>
+          <label class="flex items-center gap-2 text-slate-700"><%= opcao.check_box %> <%= opcao.text %></label>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-slate-500">Nenhum atendimento cadastrado.</p>
+    <% end %>
+  </fieldset>
 
   <div class="form-field">
     <%= form.label :observacoes, class: "form-label" %>

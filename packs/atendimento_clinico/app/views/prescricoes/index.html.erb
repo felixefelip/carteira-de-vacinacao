@@ -1,10 +1,10 @@
 <div class="page-header flex flex-wrap items-end justify-between gap-4">
   <div>
     <h1 class="page-title">Tratamentos de <%= Current.pessoa.nome %></h1>
-    <p class="page-subtitle">Medicamentos planejados, em uso e encerrados, registrados nas consultas.</p>
+    <p class="page-subtitle">Medicamentos planejados, em uso e encerrados, registrados nos atendimentos.</p>
   </div>
 
-  <%= link_to 'Ver consultas', consultas_path, class: "btn-primary" %>
+  <%= link_to 'Ver atendimentos', atendimentos_path, class: "btn-primary" %>
 </div>
 
 <%= render 'tabela', prescricoes: @prescricoes, contexto: :tratamentos %>

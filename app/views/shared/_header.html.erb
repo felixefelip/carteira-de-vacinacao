@@ -11,7 +11,7 @@
     <nav class="-mx-1 flex w-full flex-wrap items-center gap-1 px-1 md:w-auto md:justify-end" aria-label="Navegação principal">
       <% if user_signed_in? %>
         <% vacinacao = %w[caderneta sugestoes vacinas doses fabricante_vacinas] %>
-        <% atendimento_clinico = %w[agendamentos consultas documentos prescricoes medicamentos especialidades profissionais estabelecimentos] %>
+        <% atendimento_clinico = %w[atendimentos documentos prescricoes medicamentos especialidades profissionais estabelecimentos] %>
 
         <%= render 'shared/menu_de_navegacao',
                    rotulo: 'Vacinação',
@@ -27,13 +27,12 @@
 
         <%= render 'shared/menu_de_navegacao',
                    rotulo: 'Atendimento clínico',
-                   descricao: 'Agenda, consultas e prescrições',
+                   descricao: 'Agenda, atendimentos e prescrições',
                    icone: :atendimento_clinico,
                    alinhamento: :right,
                    ativo: atendimento_clinico.include?(controller_name),
                    itens: [
-                     { rotulo: 'Agendamentos', descricao: 'Próximos atendimentos', caminho: agendamentos_path, ativo: controller_name == 'agendamentos' },
-                     { rotulo: 'Consultas', descricao: 'Histórico de atendimentos', caminho: consultas_path, ativo: controller_name == 'consultas' },
+                     { rotulo: 'Atendimentos', descricao: 'Agenda e histórico de consultas e exames', caminho: atendimentos_path, ativo: controller_name == 'atendimentos' },
                      { rotulo: 'Documentos', descricao: 'Receitas, exames e encaminhamentos', caminho: documentos_path, ativo: controller_name == 'documentos' },
                      { rotulo: 'Tratamentos', descricao: 'Prescrições e medicamentos em uso', caminho: prescricoes_path, ativo: controller_name == 'prescricoes' },
                      { rotulo: 'Medicamentos', descricao: 'Cadastro de insumos', caminho: medicamentos_path, ativo: controller_name == 'medicamentos' },

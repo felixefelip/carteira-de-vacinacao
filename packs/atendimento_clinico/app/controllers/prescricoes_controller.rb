@@ -1,17 +1,17 @@
 class PrescricoesController < ApplicationController
-  before_action :set_consulta, except: :index
+  before_action :set_atendimento, except: :index
   before_action :set_prescricao, only: %i[edit update]
 
   def index
     @prescricoes = Prescricao.da_pessoa(Current.pessoa)
-      .includes(:medicamento, :consulta)
+      .includes(:medicamento, :atendimento)
       .order(inicio_em: :desc, created_at: :desc)
   end
 
   def new
     carregar_opcoes
     documento = @receitas.find(params.expect(:documento_id)) if params[:documento_id].present?
-    @prescricao = @consulta.prescricoes.build(documento:, inicio_em: documento&.emitido_em || Date.current)
+    @prescricao = @atendimento.prescricoes.build(documento:, inicio_em: documento&.emitido_em || Date.current)
   end
 
   def edit
@@ -19,10 +19,10 @@ class PrescricoesController < ApplicationController
   end
 
   def create
-    @prescricao = @consulta.prescricoes.build(prescricao_params)
+    @prescricao = @atendimento.prescricoes.build(prescricao_params)
 
     if @prescricao.save
-      redirect_to @prescricao.documento || @consulta, notice: t('.success')
+      redirect_to @prescricao.documento || @atendimento, notice: t('.success')
     else
       carregar_opcoes
       render :new, status: :unprocessable_content
@@ -31,7 +31,7 @@ class PrescricoesController < ApplicationController
 
   def update
     if @prescricao.update(prescricao_params)
-      redirect_to @prescricao.documento || @consulta, notice: t('.success')
+      redirect_to @prescricao.documento || @atendimento, notice: t('.success')
     else
       carregar_opcoes
       render :edit, status: :unprocessable_content
@@ -40,17 +40,17 @@ class PrescricoesController < ApplicationController
 
   private
 
-  def set_consulta
-    @consulta = Consulta.where(pessoa_id: Current.pessoa.id).find(params.expect(:consulta_id))
+  def set_atendimento
+    @atendimento = Atendimento.da_pessoa(Current.pessoa).find(params.expect(:atendimento_id))
   end
 
   def set_prescricao
-    @prescricao = @consulta.prescricoes.find(params.expect(:id))
+    @prescricao = @atendimento.prescricoes.find(params.expect(:id))
   end
 
   def carregar_opcoes
     @medicamentos = Medicamento.da_conta(Current.user).order(:nome, :apresentacao)
-    @receitas = @consulta.documentos.tipo_receita.recentes
+    @receitas = @atendimento.documentos.tipo_receita.recentes
   end
 
   def prescricao_params

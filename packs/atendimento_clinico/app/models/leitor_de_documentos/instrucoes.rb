@@ -12,7 +12,7 @@ class LeitorDeDocumentos
         primeiro atendimento marcado.
       - agendamentos: somente em agendamentos, um item por atendimento marcado, na ordem do documento (um
         mesmo papel pode marcar mais de um). motivo é curto, como "Consulta de Cardiologia" ou "Ultrassom de
-        abdome"; data em AAAA-MM-DD; horario em HH:MM (24 horas); profissional_nome, especialidade (da lista,
+        abdome"; tipo é consulta, exame, procedimento ou retorno, ou "" se não der para saber; data em AAAA-MM-DD; horario em HH:MM (24 horas); profissional_nome, especialidade (da lista,
         como em profissional.especialidade) e estabelecimento de cada atendimento, quando indicados. Nos
         demais tipos, lista vazia.
       - profissional.registro: conselho, UF e número como estão escritos, por exemplo "CRM-SP 123456".

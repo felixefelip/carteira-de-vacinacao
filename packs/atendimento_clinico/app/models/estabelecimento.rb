@@ -10,8 +10,7 @@
 #
 class Estabelecimento < ApplicationRecord
   belongs_to :user
-  has_many :agendamentos, dependent: :restrict_with_exception
-  has_many :consultas, dependent: :restrict_with_exception
+  has_many :atendimentos, dependent: :restrict_with_exception
   has_many :documentos, dependent: :restrict_with_exception
 
   validates :nome, presence: true, uniqueness: { scope: :user_id }

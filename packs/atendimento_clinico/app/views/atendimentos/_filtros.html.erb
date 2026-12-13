@@ -42,21 +42,24 @@
                       { include_blank: 'Todos os estabelecimentos' }, class: "form-input" %>
     </div>
 
-    <% if filtrar_agendamentos %>
-      <div class="form-field">
-        <%= form.label :status, 'Situação', class: "form-label" %>
-        <%= form.select :status,
-                        options_for_select(Agendamento.statuses.keys.map { |status| [status.humanize, status] }, filtros[:status]),
-                        { include_blank: 'Todas as situações' }, class: "form-input" %>
-      </div>
+    <div class="form-field">
+      <%= form.label :tipo, 'Tipo', class: "form-label" %>
+      <%= form.select :tipo, options_for_select(opcoes_de_tipo_de_atendimento, filtros[:tipo]),
+                      { include_blank: 'Todos os tipos' }, class: "form-input" %>
+    </div>
 
-      <div class="form-field">
-        <%= form.label :pagamento, 'Pagamento', class: "form-label" %>
-        <%= form.select :pagamento,
-                        options_for_select([['Pago', 'pago'], ['Não pago', 'pendente']], filtros[:pagamento]),
-                        { include_blank: 'Todos os pagamentos' }, class: "form-input" %>
-      </div>
-    <% end %>
+    <div class="form-field">
+      <%= form.label :status, 'Situação', class: "form-label" %>
+      <%= form.select :status, options_for_select(opcoes_de_status_do_atendimento, filtros[:status]),
+                      { include_blank: 'Todas as situações' }, class: "form-input" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :pagamento, 'Pagamento', class: "form-label" %>
+      <%= form.select :pagamento,
+                      options_for_select([['Pago', 'pago'], ['Não pago', 'pendente']], filtros[:pagamento]),
+                      { include_blank: 'Todos os pagamentos' }, class: "form-input" %>
+    </div>
 
     <div class="form-field flex items-end">
       <%= form.submit 'Filtrar', class: "btn-primary w-full sm:w-auto" %>

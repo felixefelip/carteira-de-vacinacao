@@ -5,7 +5,7 @@ class RevisaoDeLeitura
       @extracao = extracao
       @correspondencia = correspondencia
       @padrao = padrao
-      @usados = documento.agendamentos.map(&:id)
+      @usados = documento.atendimentos.map(&:id)
     end
 
     def agendamentos
@@ -22,12 +22,15 @@ class RevisaoDeLeitura
       horario = ExtracaoDeDocumento.horario(lido['horario'])
       AgendamentoLido.new(
         vinculado_id: existente(data, horario)&.id&.to_s || NOVO, data:, horario:,
-        motivo: lido['motivo'].presence || padrao[:motivo], **nomes_lidos(lido), **cadastros_de(lido)
+        motivo: lido['motivo'].presence || padrao[:motivo], **campos_lidos(lido), **cadastros_de(lido)
       )
     end
 
-    def nomes_lidos(lido)
-      { profissional_lido: lido['profissional_nome'], estabelecimento_lido: lido['estabelecimento'] }
+    def campos_lidos(lido)
+      {
+        tipo: lido['tipo'].presence_in(Atendimento.tipos.keys),
+        profissional_lido: lido['profissional_nome'], estabelecimento_lido: lido['estabelecimento']
+      }
     end
 
     def cadastros_de(lido)
@@ -72,7 +75,7 @@ class RevisaoDeLeitura
     end
 
     def candidatos_do_dia(data)
-      Agendamento.where(pessoa: documento.pessoa, inicio_em: data.all_day).where.not(status: :cancelado)
+      Atendimento.da_pessoa(documento.pessoa).ativos.where(inicio_em: data.all_day)
         .where.not(id: usados).order(:inicio_em).to_a
     end
   end

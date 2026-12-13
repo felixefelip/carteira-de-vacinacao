@@ -8,13 +8,13 @@ describe RevisaoDeLeitura do
   let!(:cardiologia) { FactoryBot.create(:especialidade, nome: 'Cardiologia') }
 
   describe '.preenchida' do
-    it 'sugere cadastros novos, uma consulta nova e os medicamentos lidos', :aggregate_failures do
+    it 'sugere cadastros novos, um atendimento novo e os medicamentos lidos', :aggregate_failures do
       revisao = described_class.preenchida(leitura)
 
       expect(revisao).to have_attributes(
         emitido_em: Date.new(2026, 9, 10), profissional_id: 'novo', profissional_nome: 'Dra. Ana Souza',
-        especialidade_id: cardiologia.id.to_s, estabelecimento_id: 'novo', consulta_id: 'novo',
-        consulta_motivo: 'Consulta de Cardiologia'
+        especialidade_id: cardiologia.id.to_s, estabelecimento_id: 'novo', atendimento_id: 'novo',
+        atendimento_motivo: 'Consulta de Cardiologia'
       )
       expect(revisao.itens.first).to have_attributes(
         incluir: true, medicamento_id: 'novo', posologia: '1 comprimido pela manhã',
@@ -22,21 +22,22 @@ describe RevisaoDeLeitura do
       )
     end
 
-    it 'reaproveita a consulta do mesmo dia e os cadastros existentes', :aggregate_failures do
+    it 'reaproveita o atendimento do mesmo dia e os cadastros existentes', :aggregate_failures do
       profissional = FactoryBot.create(:profissional, user:, nome: 'Ana Souza', registro: 'CRM-SP 12345')
-      consulta = FactoryBot.create(:consulta, pessoa:, realizada_em: Time.zone.local(2026, 9, 10, 15))
+      FactoryBot.create(:atendimento, pessoa:, status: :cancelado, inicio_em: Time.zone.local(2026, 9, 10, 8))
+      atendimento = FactoryBot.create(:atendimento, pessoa:, inicio_em: Time.zone.local(2026, 9, 10, 15))
       medicamento = FactoryBot.create(:medicamento, user:, nome: 'Losartana', apresentacao: '50 mg')
 
       revisao = described_class.preenchida(leitura)
 
       expect(revisao.profissional_id).to eq profissional.id.to_s
-      expect(revisao.consulta_id).to eq consulta.id.to_s
+      expect(revisao.atendimento_id).to eq atendimento.id.to_s
       expect(revisao.itens.first.medicamento_id).to eq medicamento.id.to_s
     end
   end
 
   describe '#salvar' do
-    it 'cria os cadastros, a consulta e as prescrições da receita', :aggregate_failures do
+    it 'cria os cadastros, o atendimento realizado e as prescrições da receita', :aggregate_failures do
       revisao = described_class.preenchida(leitura)
 
       expect(revisao.salvar).to be true
@@ -45,13 +46,26 @@ describe RevisaoDeLeitura do
       expect(documento.profissional).to have_attributes(nome: 'Dra. Ana Souza', registro: 'CRM-SP 12345', user:)
       expect(documento.especialidade).to eq cardiologia
       expect(documento.estabelecimento.nome).to eq 'Clínica Vida'
-      expect(documento.consulta).to have_attributes(pessoa:, motivo: 'Consulta de Cardiologia',
-                                                    profissional: documento.profissional)
+      expect(documento.atendimentos.sole).to have_attributes(
+        pessoa:, motivo: 'Consulta de Cardiologia', status: 'realizado', tipo: 'consulta',
+        profissional: documento.profissional
+      )
       expect(documento.prescricoes.sole).to have_attributes(
-        consulta: documento.consulta, posologia: '1 comprimido pela manhã', termino_em: Date.new(2026, 10, 9),
+        atendimento: documento.atendimentos.sole, posologia: '1 comprimido pela manhã',
+        termino_em: Date.new(2026, 10, 9)
       )
       expect(documento.prescricoes.sole.medicamento).to have_attributes(nome: 'Losartana', user:)
       expect(leitura.reload).to be_aplicada
+    end
+
+    it 'marca como realizado o atendimento agendado escolhido para a receita', :aggregate_failures do
+      atendimento = FactoryBot.create(:atendimento, pessoa:, inicio_em: Time.zone.local(2026, 9, 10, 15))
+
+      expect(described_class.preenchida(leitura).salvar).to be true
+      expect(atendimento.reload).to be_realizado
+      expect(documento.reload.atendimentos).to eq [atendimento]
+      expect(documento.prescricoes.sole.atendimento).to eq atendimento
+      expect(Atendimento.count).to eq 1
     end
 
     it 'só atualiza o documento quando não é uma receita', :aggregate_failures do
@@ -59,8 +73,9 @@ describe RevisaoDeLeitura do
       revisao.tipo = 'agendamento'
 
       expect(revisao.salvar).to be true
-      expect(documento.reload).to have_attributes(tipo: 'agendamento', consulta: nil)
-      expect(Consulta.count).to eq 0
+      expect(documento.reload).to have_attributes(tipo: 'agendamento')
+      expect(documento.atendimentos).to be_empty
+      expect(Atendimento.count).to eq 0
       expect(Prescricao.count).to eq 0
     end
 
@@ -87,10 +102,10 @@ describe RevisaoDeLeitura do
     let(:leitura) do
       dados = FactoryBot.attributes_for(:leitura_de_documento, :aguardando_revisao)[:dados]
       agendamentos = [
-        { motivo: 'Consulta de Cardiologia', data: '2026-09-10', horario: '14:30', profissional_nome: 'Ana Souza',
-          especialidade: 'Cardiologia', estabelecimento: nil },
-        { motivo: 'Ecocardiograma', data: '2026-09-17', horario: '8:00', profissional_nome: 'Dr. Paulo Lima',
-          especialidade: nil, estabelecimento: 'Hospital Central' },
+        { motivo: 'Consulta de Cardiologia', tipo: 'consulta', data: '2026-09-10', horario: '14:30',
+          profissional_nome: 'Ana Souza', especialidade: 'Cardiologia', estabelecimento: nil },
+        { motivo: 'Ecocardiograma', tipo: 'exame', data: '2026-09-17', horario: '8:00',
+          profissional_nome: 'Dr. Paulo Lima', especialidade: nil, estabelecimento: 'Hospital Central' },
       ]
       FactoryBot.create(
         :leitura_de_documento, :aguardando_revisao,
@@ -98,42 +113,42 @@ describe RevisaoDeLeitura do
       )
     end
 
-    it 'sugere um agendamento planejado para cada atendimento lido', :aggregate_failures do
+    it 'sugere um atendimento agendado para cada um lido', :aggregate_failures do
       primeiro, segundo = described_class.preenchida(leitura).agendamentos
 
       expect(primeiro).to have_attributes(
-        vinculado_id: 'novo', data: Date.new(2026, 9, 10), horario: '14:30', status: 'planejado',
+        vinculado_id: 'novo', data: Date.new(2026, 9, 10), horario: '14:30', status: 'agendado', tipo: 'consulta',
         profissional_id: 'documento', estabelecimento_id: 'documento', especialidade_id: cardiologia.id.to_s
       )
       expect(segundo).to have_attributes(
-        motivo: 'Ecocardiograma', horario: '08:00', profissional_id: nil, profissional_lido: 'Dr. Paulo Lima',
-        estabelecimento_lido: 'Hospital Central'
+        motivo: 'Ecocardiograma', tipo: 'exame', horario: '08:00', profissional_id: nil,
+        profissional_lido: 'Dr. Paulo Lima', estabelecimento_lido: 'Hospital Central'
       )
     end
 
-    it 'cria os dois agendamentos e vincula ao documento', :aggregate_failures do
+    it 'cria os dois atendimentos agendados e vincula ao documento', :aggregate_failures do
       expect(described_class.preenchida(leitura).salvar).to be true
 
-      primeiro, segundo = documento.reload.agendamentos.order(:inicio_em)
+      primeiro, segundo = documento.reload.atendimentos.order(:inicio_em)
       expect(primeiro).to have_attributes(
-        pessoa:, status: 'planejado', motivo: 'Consulta de Cardiologia',
+        pessoa:, status: 'agendado', tipo: 'consulta', motivo: 'Consulta de Cardiologia',
         inicio_em: Time.zone.local(2026, 9, 10, 14, 30), profissional: documento.profissional,
         estabelecimento: documento.estabelecimento, especialidade: cardiologia
       )
       expect(segundo).to have_attributes(
-        motivo: 'Ecocardiograma', inicio_em: Time.zone.local(2026, 9, 17, 8), profissional: nil, estabelecimento: nil,
+        motivo: 'Ecocardiograma', tipo: 'exame', inicio_em: Time.zone.local(2026, 9, 17, 8), profissional: nil,
+        estabelecimento: nil
       )
-      expect(Consulta.count).to eq 0
     end
 
-    it 'vincula o agendamento que já existe no dia e cria só o outro', :aggregate_failures do
-      existente = FactoryBot.create(:agendamento, pessoa:, inicio_em: Time.zone.local(2026, 9, 10, 9))
+    it 'vincula o atendimento que já existe no dia e cria só o outro', :aggregate_failures do
+      existente = FactoryBot.create(:atendimento, pessoa:, inicio_em: Time.zone.local(2026, 9, 10, 9))
       revisao = described_class.preenchida(leitura)
 
       expect(revisao.agendamentos.map(&:vinculado_id)).to eq [existente.id.to_s, 'novo']
       expect(revisao.salvar).to be true
-      expect(documento.reload.agendamentos).to include(existente)
-      expect(Agendamento.count).to eq 2
+      expect(documento.reload.atendimentos).to include(existente)
+      expect(Atendimento.count).to eq 2
     end
 
     it 'usa o tipo identificado pela IA quando o documento foi enviado sem tipo', :aggregate_failures do
@@ -142,7 +157,7 @@ describe RevisaoDeLeitura do
 
       expect(revisao.tipo).to eq 'agendamento'
       expect(revisao.salvar).to be true
-      expect(documento.reload.agendamentos.count).to eq 2
+      expect(documento.reload.atendimentos.count).to eq 2
     end
 
     it 'deixa de fora o agendamento desmarcado' do
@@ -150,7 +165,7 @@ describe RevisaoDeLeitura do
       revisao.agendamentos.last.incluir = false
       revisao.salvar
 
-      expect(documento.reload.agendamentos.map(&:motivo)).to eq ['Consulta de Cardiologia']
+      expect(documento.reload.atendimentos.map(&:motivo)).to eq ['Consulta de Cardiologia']
     end
   end
 end

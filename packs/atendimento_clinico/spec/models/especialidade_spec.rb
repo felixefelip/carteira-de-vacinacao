@@ -4,8 +4,7 @@ RSpec.describe Especialidade, type: :model do
   describe 'associations' do
     it { should have_one(:user_especialidade).dependent(:destroy) }
     it { should have_many(:profissionais).dependent(:restrict_with_exception) }
-    it { should have_many(:agendamentos).dependent(:restrict_with_exception) }
-    it { should have_many(:consultas).dependent(:restrict_with_exception) }
+    it { should have_many(:atendimentos).dependent(:restrict_with_exception) }
   end
 
   describe 'validations' do
@@ -47,7 +46,7 @@ RSpec.describe Especialidade, type: :model do
   it 'não pode ser usada por outra conta', :aggregate_failures do
     especialidade = FactoryBot.create(:especialidade, :personalizada)
 
-    %i[profissional agendamento consulta documento].each do |registro|
+    %i[profissional atendimento documento].each do |registro|
       invalido = FactoryBot.build(registro, especialidade:)
 
       expect(invalido).to be_invalid

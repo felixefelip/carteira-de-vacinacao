@@ -51,11 +51,9 @@
           </td>
 
           <td>
-            <% if documento.consulta.present? %>
-              <%= link_to documento.consulta.motivo, consulta_path(documento.consulta), class: "link" %>
-            <% elsif documento.agendamentos.any? %>
-              <% documento.agendamentos.each do |agendamento| %>
-                <%= link_to agendamento.motivo, agendamento_path(agendamento), class: "link block" %>
+            <% if documento.atendimentos.any? %>
+              <% documento.atendimentos.each do |atendimento| %>
+                <%= link_to atendimento.motivo, atendimento_path(atendimento), class: "link block" %>
               <% end %>
             <% else %>
               <span class="text-slate-400">—</span>

@@ -1,6 +1,6 @@
 class MedicamentosController < ApplicationController
   before_action :set_medicamento, only: %i[edit update]
-  before_action :set_consulta_para_retorno, only: %i[new create]
+  before_action :set_atendimento_para_retorno, only: %i[new create]
 
   def index
     @medicamentos = Medicamento.da_conta(Current.user).order(:nome, :apresentacao)
@@ -40,15 +40,15 @@ class MedicamentosController < ApplicationController
     params.expect(medicamento: %i[nome principio_ativo apresentacao])
   end
 
-  def set_consulta_para_retorno
-    return if params[:consulta_id].blank?
+  def set_atendimento_para_retorno
+    return if params[:atendimento_id].blank?
 
-    @consulta = Consulta.where(pessoa_id: Current.pessoa.id).find(params.expect(:consulta_id))
+    @atendimento = Atendimento.da_pessoa(Current.pessoa).find(params.expect(:atendimento_id))
   end
 
   def destino_apos_cadastro
-    return medicamentos_path if @consulta.blank?
+    return medicamentos_path if @atendimento.blank?
 
-    new_consulta_prescricao_path(@consulta, documento_id: params[:documento_id].presence)
+    new_atendimento_prescricao_path(@atendimento, documento_id: params[:documento_id].presence)
   end
 end

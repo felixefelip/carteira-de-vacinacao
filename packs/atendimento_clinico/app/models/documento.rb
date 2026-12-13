@@ -8,7 +8,6 @@
 #  tipo               :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
-#  consulta_id        :bigint
 #  especialidade_id   :bigint
 #  estabelecimento_id :bigint
 #  pessoa_id          :bigint           not null
@@ -17,12 +16,11 @@
 class Documento < ApplicationRecord
   include ComReferenciasClinicas
 
-  belongs_to :consulta, optional: true
   has_many :paginas, -> { order(:posicao, :id) }, class_name: 'Documento::Pagina',
                                                   inverse_of: :documento, dependent: :destroy
   has_many :prescricoes, dependent: :nullify
-  has_many :documento_agendamentos, dependent: :delete_all
-  has_many :agendamentos, through: :documento_agendamentos
+  has_many :documento_atendimentos, dependent: :delete_all
+  has_many :atendimentos, through: :documento_atendimentos
   has_many :leituras, class_name: 'LeituraDeDocumento', dependent: :destroy
 
   accepts_nested_attributes_for :paginas, allow_destroy: true
@@ -63,16 +61,18 @@ class Documento < ApplicationRecord
   end
 
   def atendimentos_precisam_ser_da_mesma_pessoa
-    errors.add(:consulta, 'precisa pertencer à mesma pessoa') if consulta && consulta.pessoa_id != pessoa_id
-    return if agendamentos.all? { |agendamento| agendamento.pessoa_id == pessoa_id }
+    return if atendimentos.all? { |atendimento| atendimento.pessoa_id == pessoa_id }
 
-    errors.add(:agendamentos, 'precisam pertencer à mesma pessoa')
+    errors.add(:atendimentos, 'precisam pertencer à mesma pessoa')
   end
 
   def vinculo_com_prescricoes_nao_pode_mudar
-    return unless will_save_change_to_tipo? || will_save_change_to_consulta_id?
     return if prescricoes.none?
 
-    errors.add(:base, 'Não é possível mudar o tipo ou a consulta de uma receita com prescrições')
+    if will_save_change_to_tipo?
+      errors.add(:base, 'Não é possível mudar o tipo de uma receita com prescrições')
+    elsif (prescricoes.map(&:atendimento_id) - atendimentos.map(&:id)).any?
+      errors.add(:base, 'Não é possível desvincular o atendimento das prescrições desta receita')
+    end
   end
 end

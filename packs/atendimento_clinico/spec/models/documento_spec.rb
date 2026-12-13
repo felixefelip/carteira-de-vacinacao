@@ -7,8 +7,7 @@ RSpec.describe Documento, type: :model do
 
   describe 'associations' do
     it { should belong_to(:pessoa).required }
-    it { should belong_to(:consulta).optional }
-    it { should have_many(:agendamentos).through(:documento_agendamentos) }
+    it { should have_many(:atendimentos).through(:documento_atendimentos) }
     it { should have_many(:paginas).dependent(:destroy) }
     it { should have_many(:prescricoes).dependent(:nullify) }
   end
@@ -29,13 +28,10 @@ RSpec.describe Documento, type: :model do
     end
 
     it 'recusa atendimentos de outra pessoa' do
-      documento = FactoryBot.build(
-        :documento, consulta: FactoryBot.create(:consulta), agendamentos: [FactoryBot.create(:agendamento)]
-      )
+      documento = FactoryBot.build(:documento, atendimentos: [FactoryBot.create(:atendimento)])
 
       expect(documento).to be_invalid
-      expect(documento.errors[:consulta]).to include('precisa pertencer à mesma pessoa')
-      expect(documento.errors[:agendamentos]).to include('precisam pertencer à mesma pessoa')
+      expect(documento.errors[:atendimentos]).to include('precisam pertencer à mesma pessoa')
     end
 
     it 'recusa um profissional de outra conta' do
@@ -45,12 +41,13 @@ RSpec.describe Documento, type: :model do
       expect(documento.errors[:profissional]).to include('precisa pertencer à mesma conta')
     end
 
-    it 'mantém o tipo e a consulta de uma receita com prescrições' do
-      receita = FactoryBot.create(:documento, :com_consulta)
-      FactoryBot.create(:prescricao, consulta: receita.consulta, documento: receita)
+    it 'mantém o tipo e o atendimento de uma receita com prescrições' do
+      receita = FactoryBot.create(:documento, :com_atendimento)
+      FactoryBot.create(:prescricao, atendimento: receita.atendimentos.first, documento: receita)
 
       expect(receita.reload.update(tipo: :exame)).to be(false)
-      expect(receita.reload.update(consulta: nil)).to be(false)
+      expect(receita.reload.update(atendimento_ids: [])).to be(false)
+      expect(receita.reload.atendimentos).to be_present
       expect(receita.reload.update(observacoes: 'Uso contínuo')).to be(true)
     end
   end
@@ -79,8 +76,8 @@ RSpec.describe Documento, type: :model do
   end
 
   it 'mantém as prescrições quando a receita é excluída' do
-    receita = FactoryBot.create(:documento, :com_consulta)
-    prescricao = FactoryBot.create(:prescricao, consulta: receita.consulta, documento: receita)
+    receita = FactoryBot.create(:documento, :com_atendimento)
+    prescricao = FactoryBot.create(:prescricao, atendimento: receita.atendimentos.first, documento: receita)
 
     receita.destroy!
 

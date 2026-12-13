@@ -12,7 +12,7 @@ RSpec.describe 'Isolamento entre contas', type: :request do
     FactoryBot.create(:especialidade, :personalizada, nome: 'Especialidade Alheia')
 
     [profissionais_path, especialidades_path, estabelecimentos_path, medicamentos_path,
-     new_profissional_path, new_agendamento_path].each do |caminho|
+     new_profissional_path, new_atendimento_path].each do |caminho|
       get caminho
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('Alhei')
@@ -61,9 +61,9 @@ RSpec.describe 'Isolamento entre contas', type: :request do
 
   it 'exclui a conta com cadastros e documentos' do
     profissional = FactoryBot.create(:profissional, user:)
-    consulta = FactoryBot.create(:consulta, pessoa: user.pessoa_titular, profissional:)
-    receita = FactoryBot.create(:documento, pessoa: user.pessoa_titular, consulta:, profissional:)
-    FactoryBot.create(:prescricao, consulta:, documento: receita)
+    atendimento = FactoryBot.create(:atendimento, :realizado, pessoa: user.pessoa_titular, profissional:)
+    receita = FactoryBot.create(:documento, pessoa: user.pessoa_titular, atendimentos: [atendimento], profissional:)
+    FactoryBot.create(:prescricao, atendimento:, documento: receita)
 
     expect { user.destroy! }.to change { [Profissional.count, Documento.count, Medicamento.count] }.to([0, 0, 0])
   end

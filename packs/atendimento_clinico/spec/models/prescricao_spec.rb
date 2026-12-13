@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Prescricao, type: :model do
   describe 'associations' do
-    it { should belong_to(:consulta).required }
+    it { should belong_to(:atendimento).required }
     it { should belong_to(:medicamento).required }
     it { should belong_to(:documento).optional }
   end
@@ -27,25 +27,25 @@ RSpec.describe Prescricao, type: :model do
   end
 
   describe 'vínculos', :aggregate_failures do
-    let(:receita) { FactoryBot.create(:documento, :com_consulta) }
+    let(:receita) { FactoryBot.create(:documento, :com_atendimento) }
 
-    it 'aceita várias prescrições na receita da consulta' do
-      FactoryBot.create_list(:prescricao, 2, consulta: receita.consulta, documento: receita)
+    it 'aceita várias prescrições na receita do atendimento' do
+      FactoryBot.create_list(:prescricao, 2, atendimento: receita.atendimentos.first, documento: receita)
 
       expect(receita.prescricoes.count).to eq(2)
     end
 
-    it 'recusa uma receita de outra consulta' do
+    it 'recusa uma receita de outro atendimento' do
       prescricao = FactoryBot.build(:prescricao, documento: receita)
 
       expect(prescricao).to be_invalid
-      expect(prescricao.errors[:documento]).to include('precisa ser uma receita desta consulta')
+      expect(prescricao.errors[:documento]).to include('precisa ser uma receita deste atendimento')
     end
 
     it 'recusa um documento que não é receita' do
-      exame = FactoryBot.create(:documento, :com_consulta, tipo: :exame)
+      exame = FactoryBot.create(:documento, :com_atendimento, tipo: :exame)
 
-      expect(FactoryBot.build(:prescricao, consulta: exame.consulta, documento: exame)).to be_invalid
+      expect(FactoryBot.build(:prescricao, atendimento: exame.atendimentos.first, documento: exame)).to be_invalid
     end
 
     it 'recusa um medicamento de outra conta' do
@@ -57,9 +57,9 @@ RSpec.describe Prescricao, type: :model do
   end
 
   describe '.da_pessoa' do
-    it 'retorna apenas prescrições das consultas da pessoa' do
+    it 'retorna apenas prescrições dos atendimentos da pessoa' do
       pessoa = FactoryBot.create(:pessoa)
-      prescricao = FactoryBot.create(:prescricao, consulta: FactoryBot.create(:consulta, pessoa:))
+      prescricao = FactoryBot.create(:prescricao, atendimento: FactoryBot.create(:atendimento, pessoa:))
       FactoryBot.create(:prescricao)
 
       expect(described_class.da_pessoa(pessoa)).to contain_exactly(prescricao)
