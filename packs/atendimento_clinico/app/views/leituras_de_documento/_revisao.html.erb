@@ -19,7 +19,7 @@
     </p>
 
     <% if extracao.tipo_identificado.present? && extracao.tipo_identificado != @documento.tipo %>
-      <p class="alert-error mb-4">
+      <p class="alert-warning mb-4" role="status">
         A IA achou que este documento é
         <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
         <%= @documento.tipo ? "mas ele foi enviado como #{rotulo_do_tipo_de_documento(@documento.tipo)}" : 'e ele foi enviado sem tipo' %>.
@@ -32,7 +32,7 @@
     <% end %>
 
     <% if extracao.campos_incertos.any? %>
-      <p class="mb-4 text-sm text-amber-800">
+      <p class="alert-warning mb-4">
         A IA não teve certeza sobre: <%= extracao.campos_incertos.join(', ') %>.
       </p>
     <% end %>
