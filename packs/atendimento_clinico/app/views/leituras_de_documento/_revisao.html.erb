@@ -94,6 +94,81 @@
       <%= form.text_area :observacoes, class: "form-input", rows: 3 %>
     </div>
 
+    <% if revisao.agendamento_possivel? %>
+      <section class="mt-8 border-t border-paper-line pt-6" aria-labelledby="agendamentos-lidos">
+        <h2 id="agendamentos-lidos" class="text-lg font-semibold text-brand-900">Agendamentos</h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Usados apenas quando o tipo for Agendamento. Cada um é criado ou vinculado a um agendamento existente.
+        </p>
+        <% if revisao.agendamentos.empty? %>
+          <p class="mt-2 text-sm text-slate-600">A IA não encontrou agendamentos neste documento.</p>
+        <% end %>
+
+        <% do_documento = [['O mesmo do documento', RevisaoDeLeitura::DO_DOCUMENTO]] %>
+        <%= form.fields_for :agendamentos, revisao.agendamentos do |campos| %>
+          <% numero = campos.index + 1 %>
+          <% lido = campos.object %>
+          <fieldset class="card-padded mt-4">
+            <legend class="sr-only">Agendamento <%= numero %></legend>
+            <%= campos.hidden_field :profissional_lido %>
+            <%= campos.hidden_field :estabelecimento_lido %>
+            <label class="mb-3 flex items-center gap-2 font-medium text-brand-900">
+              <%= campos.check_box :incluir %>
+              Registrar agendamento <%= numero %>: <%= lido.motivo.presence || 'sem motivo' %>
+            </label>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="form-field sm:col-span-2">
+                <%= campos.label :vinculado_id, "Agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :vinculado_id,
+                                  [['Criar novo agendamento', novo]] +
+                                    @agendamentos_da_pessoa.map { |a| ["#{a.motivo} · #{l a.inicio_em, format: :short}", a.id] },
+                                  {}, class: "form-input" %>
+                <span class="form-hint">Os campos abaixo são usados ao criar um novo agendamento.</span>
+              </div>
+              <div class="form-field">
+                <%= campos.label :motivo, "Motivo do agendamento #{numero}", class: "form-label" %>
+                <%= campos.text_field :motivo, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :status, "Situação do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :status, RevisaoDeLeitura::AgendamentoLido::STATUS.map { |status| [status.humanize, status] },
+                                  {}, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :data, "Data do agendamento #{numero}", class: "form-label" %>
+                <%= campos.date_field :data, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :horario, "Horário do agendamento #{numero}", class: "form-label" %>
+                <%= campos.time_field :horario, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :profissional_id, "Profissional do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :profissional_id, do_documento + @profissionais.map { |p| [p.identificacao, p.id] },
+                                  { include_blank: 'Não informar' }, class: "form-input" %>
+                <% if lido.profissional_lido.present? %>
+                  <span class="form-hint">Lido: <%= lido.profissional_lido %></span>
+                <% end %>
+              </div>
+              <div class="form-field">
+                <%= campos.label :especialidade_id, "Especialidade do agendamento #{numero}", class: "form-label" %>
+                <%= campos.collection_select :especialidade_id, @especialidades, :id, :nome,
+                                             { include_blank: 'Não informar' }, class: "form-input" %>
+              </div>
+              <div class="form-field sm:col-span-2">
+                <%= campos.label :estabelecimento_id, "Estabelecimento do agendamento #{numero}", class: "form-label" %>
+                <%= campos.select :estabelecimento_id, do_documento + @estabelecimentos.map { |e| [e.nome, e.id] },
+                                  { include_blank: 'Não informar' }, class: "form-input" %>
+                <% if lido.estabelecimento_lido.present? %>
+                  <span class="form-hint">Lido: <%= lido.estabelecimento_lido %></span>
+                <% end %>
+              </div>
+            </div>
+          </fieldset>
+        <% end %>
+      </section>
+    <% end %>
+
     <% if revisao.receita_possivel? %>
       <fieldset class="mt-8 border-t border-paper-line pt-6">
         <legend class="text-lg font-semibold text-brand-900">Consulta da receita</legend>

@@ -27,11 +27,21 @@ class LeitorDeDocumentos
       },
     }.freeze
 
+    AGENDAMENTO = {
+      type: 'object',
+      additionalProperties: false,
+      required: %w[motivo data horario profissional_nome especialidade estabelecimento],
+      properties: {
+        motivo: TEXTO, data: DATA, horario: TEXTO, profissional_nome: TEXTO, especialidade: TEXTO,
+        estabelecimento: TEXTO
+      },
+    }.freeze
+
     DOCUMENTO = {
       type: 'object',
       additionalProperties: false,
       required: %w[tipo_identificado paciente_nome data profissional estabelecimento observacoes medicamentos
-                   campos_incertos],
+                   agendamentos campos_incertos],
       properties: {
         tipo_identificado: { type: 'string', enum: Documento.tipos.keys },
         paciente_nome: TEXTO,
@@ -40,6 +50,7 @@ class LeitorDeDocumentos
         estabelecimento: TEXTO,
         observacoes: TEXTO,
         medicamentos: { type: 'array', items: MEDICAMENTO },
+        agendamentos: { type: 'array', items: AGENDAMENTO },
         campos_incertos: { type: 'array', items: { type: 'string' } },
       },
     }.freeze

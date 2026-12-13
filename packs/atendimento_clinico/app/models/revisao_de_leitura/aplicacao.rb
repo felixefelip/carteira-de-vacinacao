@@ -10,13 +10,19 @@ class RevisaoDeLeitura
       cadastros = resolver_cadastros
       consulta = revisao.receita? ? resolver_consulta(cadastros) : documento.consulta
 
-      documento.update!(**campos_do_documento, consulta:, **cadastros)
+      documento.update!(**campos_do_documento, consulta:, agendamentos: agendamentos_com(cadastros), **cadastros)
       registrar_prescricoes(consulta) if revisao.receita?
     end
 
     private
 
     attr_reader :revisao, :documento, :user
+
+    def agendamentos_com(cadastros)
+      return documento.agendamentos.to_a unless revisao.agendamento?
+
+      AplicacaoDeAgendamentos.new(revisao, cadastros).agendamentos
+    end
 
     def campos_do_documento
       revisao.attributes.slice('emitido_em', 'observacoes').symbolize_keys.merge(tipo: revisao.tipo.presence)

@@ -20,6 +20,15 @@ class RevisaoDeLeitura
       extracao.medicamentos.map { |medicamento| item_para(medicamento) }
     end
 
+    def agendamentos
+      return [] unless documento.tipo_agendamento? || extracao.tipo_identificado == 'agendamento'
+
+      padrao = {
+        data: data_lida, motivo: motivo_da_consulta, especialidade_id: atributos_do_profissional[:especialidade_id]
+      }
+      PreenchimentoDeAgendamentos.new(documento:, extracao:, correspondencia:, padrao:).agendamentos
+    end
+
     private
 
     attr_reader :leitura, :extracao, :documento, :correspondencia
