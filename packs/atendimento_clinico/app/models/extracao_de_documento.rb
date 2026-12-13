@@ -1,6 +1,15 @@
 class ExtracaoDeDocumento
+  def self.sem_vazios(valor)
+    case valor
+    when Hash then valor.transform_values { |item| sem_vazios(item) }
+    when Array then valor.map { |item| sem_vazios(item) }
+    when String then valor.strip.presence
+    else valor
+    end
+  end
+
   def initialize(dados)
-    @dados = dados.to_h.deep_stringify_keys
+    @dados = self.class.sem_vazios(dados.to_h.deep_stringify_keys)
   end
 
   def tipo_identificado = dados['tipo_identificado']

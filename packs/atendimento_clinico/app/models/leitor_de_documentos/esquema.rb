@@ -1,7 +1,6 @@
 class LeitorDeDocumentos
   module Esquema
-    TEXTO = { anyOf: [{ type: 'string' }, { type: 'null' }] }.freeze
-    DATA = { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] }.freeze
+    TEXTO = { type: 'string' }.freeze
 
     PROFISSIONAL = {
       type: 'object',
@@ -21,7 +20,7 @@ class LeitorDeDocumentos
         apresentacao: TEXTO,
         posologia: TEXTO,
         via_administracao: TEXTO,
-        duracao_em_dias: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
+        duracao_em_dias: { type: 'integer' },
         uso_continuo: { type: 'boolean' },
         orientacoes: TEXTO,
       },
@@ -32,7 +31,7 @@ class LeitorDeDocumentos
       additionalProperties: false,
       required: %w[motivo data horario profissional_nome especialidade estabelecimento],
       properties: {
-        motivo: TEXTO, data: DATA, horario: TEXTO, profissional_nome: TEXTO, especialidade: TEXTO,
+        motivo: TEXTO, data: TEXTO, horario: TEXTO, profissional_nome: TEXTO, especialidade: TEXTO,
         estabelecimento: TEXTO
       },
     }.freeze
@@ -45,7 +44,7 @@ class LeitorDeDocumentos
       properties: {
         tipo_identificado: { type: 'string', enum: Documento.tipos.keys },
         paciente_nome: TEXTO,
-        data: DATA,
+        data: TEXTO,
         profissional: PROFISSIONAL,
         estabelecimento: TEXTO,
         observacoes: TEXTO,
