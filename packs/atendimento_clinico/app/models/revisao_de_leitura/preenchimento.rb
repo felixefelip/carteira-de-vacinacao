@@ -9,7 +9,7 @@ class RevisaoDeLeitura
 
     def atributos
       {
-        tipo: documento.tipo,
+        tipo: documento.tipo || extracao.tipo_identificado,
         emitido_em: data_lida,
         observacoes: documento.observacoes.presence || extracao.observacoes,
         **atributos_do_profissional, **atributos_do_estabelecimento, **atributos_da_consulta

@@ -2,7 +2,8 @@
 <% novo = RevisaoDeLeitura::NOVO %>
 
 <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
-  <%= form_with(model: revisao, scope: :revisao_de_leitura, url: documento_leitura_path(@documento), method: :patch) do |form| %>
+  <%= form_with(model: revisao, scope: :revisao_de_leitura, url: documento_leitura_path(@documento), method: :patch,
+                data: { controller: 'secoes-por-tipo' }) do |form| %>
     <% if revisao.errors.any? %>
       <div id="error_explanation">
         <h2>Não foi possível salvar. Corrija os campos abaixo:</h2>
@@ -50,7 +51,8 @@
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="form-field">
             <%= form.label :tipo, class: "form-label" %>
-            <%= form.select :tipo, opcoes_de_tipo_de_documento, { include_blank: 'Sem tipo' }, class: "form-input" %>
+            <%= form.select :tipo, opcoes_de_tipo_de_documento, { include_blank: 'Sem tipo' }, class: "form-input",
+                            data: { secoes_por_tipo_target: 'tipo', action: 'secoes-por-tipo#alternar' } %>
           </div>
           <div class="form-field">
             <%= form.label :emitido_em, class: "form-label" %>
@@ -107,10 +109,11 @@
     </section>
 
     <% if revisao.agendamento_possivel? %>
-      <section class="mt-8" aria-labelledby="agendamentos-lidos">
+      <section class="mt-8" aria-labelledby="agendamentos-lidos"
+               data-secoes-por-tipo-target="secao" data-tipo="agendamento">
         <h2 id="agendamentos-lidos" class="text-lg font-semibold text-brand-900">Agendamentos</h2>
         <p class="mt-1 text-sm text-slate-600">
-          Usados apenas quando o tipo for Agendamento. Cada um é criado ou vinculado a um agendamento existente.
+          Cada um é criado ou vinculado a um agendamento existente.
         </p>
         <% if revisao.agendamentos.empty? %>
           <p class="mt-2 text-sm text-slate-600">A IA não encontrou agendamentos neste documento.</p>
@@ -182,43 +185,45 @@
     <% end %>
 
     <% if revisao.receita_possivel? %>
-      <section class="mt-8" aria-labelledby="consulta-da-receita">
-        <h2 id="consulta-da-receita" class="text-lg font-semibold text-brand-900">Consulta da receita</h2>
-        <p class="mt-1 text-sm text-slate-600">Usada apenas quando o tipo for Receita.</p>
-        <div class="card-padded mt-4">
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div class="form-field">
-              <%= form.label :consulta_id, class: "form-label" %>
-              <%= form.select :consulta_id,
-                              [['Criar nova consulta', novo]] +
-                                @consultas.map { |c| ["#{c.motivo} · #{l c.realizada_em.to_date}", c.id] },
-                              {}, class: "form-input" %>
-            </div>
-            <div class="form-field">
-              <%= form.label :agendamento_id, 'Agendamento da nova consulta', class: "form-label" %>
-              <%= form.select :agendamento_id,
-                              @agendamentos_livres.map { |a| ["#{a.motivo} · #{l a.inicio_em.to_date}", a.id] },
-                              { include_blank: 'Sem agendamento' }, class: "form-input" %>
-            </div>
-            <div class="form-field">
-              <%= form.label :consulta_motivo, class: "form-label" %>
-              <%= form.text_field :consulta_motivo, class: "form-input" %>
-            </div>
-            <div class="form-field">
-              <%= form.label :consulta_data, class: "form-label" %>
-              <%= form.date_field :consulta_data, class: "form-input" %>
+      <div data-secoes-por-tipo-target="secao" data-tipo="receita">
+        <section class="mt-8" aria-labelledby="consulta-da-receita">
+          <h2 id="consulta-da-receita" class="mb-4 text-lg font-semibold text-brand-900">Consulta da receita</h2>
+          <div class="card-padded">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="form-field">
+                <%= form.label :consulta_id, class: "form-label" %>
+                <%= form.select :consulta_id,
+                                [['Criar nova consulta', novo]] +
+                                  @consultas.map { |c| ["#{c.motivo} · #{l c.realizada_em.to_date}", c.id] },
+                                {}, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= form.label :agendamento_id, 'Agendamento da nova consulta', class: "form-label" %>
+                <%= form.select :agendamento_id,
+                                @agendamentos_livres.map { |a| ["#{a.motivo} · #{l a.inicio_em.to_date}", a.id] },
+                                { include_blank: 'Sem agendamento' }, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= form.label :consulta_motivo, class: "form-label" %>
+                <%= form.text_field :consulta_motivo, class: "form-input" %>
+              </div>
+              <div class="form-field">
+                <%= form.label :consulta_data, class: "form-label" %>
+                <%= form.date_field :consulta_data, class: "form-input" %>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="mt-8" aria-labelledby="medicamentos-lidos">
-        <h2 id="medicamentos-lidos" class="text-lg font-semibold text-brand-900">Medicamentos</h2>
-        <% if @documento.prescricoes.any? %>
-          <p class="mt-1 text-sm text-amber-800">
-            Esta receita já tem prescrições. Marque apenas os medicamentos que ainda não foram registrados.
-          </p>
-        <% end %>
+        <section class="mt-8" aria-labelledby="medicamentos-lidos">
+          <h2 id="medicamentos-lidos" class="text-lg font-semibold text-brand-900">Medicamentos</h2>
+          <% if @documento.prescricoes.any? %>
+            <p class="mt-1 text-sm text-amber-800">
+              Esta receita já tem prescrições. Marque apenas os medicamentos que ainda não foram registrados.
+            </p>
+      
+      </div>
+    <% end %>
         <% if revisao.itens.empty? %>
           <p class="mt-2 text-sm text-slate-600">A IA não encontrou medicamentos neste documento.</p>
         <% end %>

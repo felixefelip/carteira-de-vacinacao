@@ -136,6 +136,15 @@ describe RevisaoDeLeitura do
       expect(Agendamento.count).to eq 2
     end
 
+    it 'usa o tipo identificado pela IA quando o documento foi enviado sem tipo', :aggregate_failures do
+      documento.update!(tipo: nil)
+      revisao = described_class.preenchida(leitura)
+
+      expect(revisao.tipo).to eq 'agendamento'
+      expect(revisao.salvar).to be true
+      expect(documento.reload.agendamentos.count).to eq 2
+    end
+
     it 'deixa de fora o agendamento desmarcado' do
       revisao = described_class.preenchida(leitura)
       revisao.agendamentos.last.incluir = false
