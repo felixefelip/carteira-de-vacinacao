@@ -8,8 +8,11 @@ RSpec.describe Prescricao, type: :model do
   end
 
   describe 'validations' do
-    it { should validate_presence_of(:posologia) }
     it { should validate_presence_of(:inicio_em) }
+
+    it 'aceita prescrição sem posologia' do
+      expect(FactoryBot.build(:prescricao, posologia: nil)).to be_valid
+    end
 
     it 'não permite término anterior ao início', :aggregate_failures do
       prescricao = FactoryBot.build(

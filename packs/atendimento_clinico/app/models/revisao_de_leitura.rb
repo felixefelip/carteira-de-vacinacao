@@ -20,7 +20,7 @@ class RevisaoDeLeitura
 
   attr_reader :leitura, :itens
 
-  validates :tipo, inclusion: { in: Documento.tipos.keys }
+  validates :tipo, inclusion: { in: Documento.tipos.keys }, allow_blank: true
   validates :profissional_nome, presence: true, if: -> { profissional_id == NOVO }
   validates :estabelecimento_nome, presence: true, if: -> { estabelecimento_id == NOVO }
   validates :consulta_id, presence: true, if: :receita?

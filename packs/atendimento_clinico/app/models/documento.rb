@@ -5,7 +5,7 @@
 #  id                 :bigint           not null, primary key
 #  emitido_em         :date
 #  observacoes        :text
-#  tipo               :string           not null
+#  tipo               :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  agendamento_id     :bigint
@@ -34,7 +34,7 @@ class Documento < ApplicationRecord
     exame: 'exame',
     encaminhamento: 'encaminhamento',
     outros: 'outros',
-  }, prefix: true, validate: true
+  }, prefix: true, validate: { allow_nil: true }
 
   validate :precisa_ter_paginas
   validate :atendimentos_precisam_ser_da_mesma_pessoa

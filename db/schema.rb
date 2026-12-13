@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -107,7 +107,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120100) do
     t.text "observacoes"
     t.bigint "pessoa_id", null: false
     t.bigint "profissional_id"
-    t.string "tipo", null: false
+    t.string "tipo"
     t.datetime "updated_at", null: false
     t.index ["agendamento_id"], name: "index_documentos_on_agendamento_id"
     t.index ["consulta_id"], name: "index_documentos_on_consulta_id"
@@ -218,7 +218,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120100) do
     t.date "inicio_em", null: false
     t.bigint "medicamento_id", null: false
     t.text "orientacoes"
-    t.string "posologia", null: false
+    t.string "posologia"
     t.date "termino_em"
     t.datetime "updated_at", null: false
     t.string "via_administracao"

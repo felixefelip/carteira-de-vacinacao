@@ -22,7 +22,8 @@
       <p class="alert-error mb-4">
         A IA achou que este documento é
         <strong><%= rotulo_do_tipo_de_documento(extracao.tipo_identificado) %></strong>,
-        mas ele foi enviado como <%= rotulo_do_tipo_de_documento(@documento.tipo) %>. Confira o tipo.
+        <%= @documento.tipo ? "mas ele foi enviado como #{rotulo_do_tipo_de_documento(@documento.tipo)}" : 'e ele foi enviado sem tipo' %>.
+        Confira o tipo.
       </p>
     <% end %>
 
@@ -39,7 +40,7 @@
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="form-field">
         <%= form.label :tipo, class: "form-label" %>
-        <%= form.select :tipo, opcoes_de_tipo_de_documento, {}, class: "form-input" %>
+        <%= form.select :tipo, opcoes_de_tipo_de_documento, { include_blank: 'Sem tipo' }, class: "form-input" %>
       </div>
       <div class="form-field">
         <%= form.label :emitido_em, class: "form-label" %>

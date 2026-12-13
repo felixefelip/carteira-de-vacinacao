@@ -14,7 +14,7 @@ class RevisaoDeLeitura
     attribute :termino_em, :date
     attribute :orientacoes, :string
 
-    validates :posologia, :inicio_em, presence: true, if: :incluir
+    validates :inicio_em, presence: true, if: :incluir
     validates :medicamento_nome, presence: true, if: -> { incluir && medicamento_id == NOVO }
     validates :medicamento_id, presence: true, if: :incluir
     validate :termino_nao_pode_anteceder_inicio, if: :incluir

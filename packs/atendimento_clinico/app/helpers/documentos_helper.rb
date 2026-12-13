@@ -1,5 +1,7 @@
 module DocumentosHelper
   def rotulo_do_tipo_de_documento(tipo)
+    return 'Documento' if tipo.blank?
+
     t(tipo, scope: 'activerecord.attributes.documento.tipos')
   end
 

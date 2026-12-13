@@ -66,10 +66,10 @@ describe RevisaoDeLeitura do
 
     it 'não salva nada quando um medicamento está incompleto', :aggregate_failures do
       revisao = described_class.preenchida(leitura)
-      revisao.itens.first.posologia = ''
+      revisao.itens.first.inicio_em = nil
 
       expect(revisao.salvar).to be false
-      expect(revisao.errors.full_messages).to include('Medicamento 1: Posologia não pode ficar em branco')
+      expect(revisao.errors.full_messages).to include('Medicamento 1: Início do tratamento não pode ficar em branco')
       expect(Profissional.count).to eq 0
       expect(leitura.reload).to be_aguardando_revisao
     end

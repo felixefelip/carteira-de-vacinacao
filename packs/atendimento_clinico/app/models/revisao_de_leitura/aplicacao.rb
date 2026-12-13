@@ -19,7 +19,7 @@ class RevisaoDeLeitura
     attr_reader :revisao, :documento, :user
 
     def campos_do_documento
-      revisao.attributes.slice('tipo', 'emitido_em', 'observacoes').symbolize_keys
+      revisao.attributes.slice('emitido_em', 'observacoes').symbolize_keys.merge(tipo: revisao.tipo.presence)
     end
 
     def resolver_cadastros

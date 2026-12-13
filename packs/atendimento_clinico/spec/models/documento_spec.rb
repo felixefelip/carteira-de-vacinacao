@@ -17,6 +17,8 @@ RSpec.describe Documento, type: :model do
     it 'aceita os tipos conhecidos' do
       described_class.tipos.each_key { |tipo| expect(FactoryBot.build(:documento, tipo:)).to be_valid }
       expect(FactoryBot.build(:documento, tipo: 'desconhecido')).to be_invalid
+      expect(FactoryBot.build(:documento, tipo: nil)).to be_valid
+      expect(FactoryBot.build(:documento, tipo: '')).to be_valid
     end
 
     it 'exige pelo menos um arquivo' do
