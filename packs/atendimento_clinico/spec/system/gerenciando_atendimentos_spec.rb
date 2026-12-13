@@ -86,6 +86,23 @@ describe 'Gerenciando atendimentos', type: :feature do
     expect(documento.reload.atendimentos).to be_empty
   end
 
+  it 'abre e exclui atendimentos pelas ações da lista', :aggregate_failures do
+    cadastra_a_conta
+    pessoa = User.last.pessoa_titular
+    FactoryBot.create(:atendimento, pessoa:, motivo: 'Retorno', inicio_em: Time.zone.local(2026, 9, 20, 14))
+    FactoryBot.create(:atendimento, pessoa:, motivo: 'Ecocardiograma', inicio_em: Time.zone.local(2026, 10, 5, 8))
+
+    click_link 'Atendimentos'
+    within('tr', text: 'Retorno') { click_link 'Ver' }
+    expect(page).to have_css('h1', text: 'Retorno')
+
+    click_link 'Voltar para atendimentos'
+    within('tr', text: 'Ecocardiograma') { click_button 'Excluir' }
+
+    expect(page).to have_content 'Atendimento excluído com sucesso.'
+    expect(page).to have_content('Retorno').and have_no_content('Ecocardiograma')
+  end
+
   def cadastra_a_conta
     visit '/users/sign_up'
 
