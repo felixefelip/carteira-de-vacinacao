@@ -70,6 +70,22 @@ describe 'Gerenciando atendimentos', type: :feature do
     expect(Atendimento.last).to have_attributes(motivo: 'Atendimento anterior', status: 'realizado', tipo: nil)
   end
 
+  it 'exclui o atendimento e suas prescrições, mantendo os documentos', :aggregate_failures do
+    cadastra_a_conta
+    atendimento = FactoryBot.create(:atendimento, :realizado, pessoa: User.last.pessoa_titular, motivo: 'Retorno')
+    FactoryBot.create(:prescricao, atendimento:)
+    documento = FactoryBot.create(:documento, pessoa: atendimento.pessoa, atendimentos: [atendimento])
+
+    visit atendimento_path(atendimento)
+    click_button 'Excluir'
+
+    expect(page).to have_current_path(atendimentos_path)
+    expect(page).to have_content 'Atendimento excluído com sucesso.'
+    expect(page).to have_content 'Nenhum atendimento cadastrado para esta pessoa.'
+    expect(Prescricao.count).to eq 0
+    expect(documento.reload.atendimentos).to be_empty
+  end
+
   def cadastra_a_conta
     visit '/users/sign_up'
 

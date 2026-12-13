@@ -35,6 +35,15 @@ RSpec.describe 'Isolamento entre contas', type: :request do
     end
   end
 
+  it 'não permite excluir atendimentos de outra pessoa', :aggregate_failures do
+    atendimento = FactoryBot.create(:atendimento)
+
+    delete atendimento_path(atendimento)
+
+    expect(response).to have_http_status(:not_found)
+    expect(Atendimento.exists?(atendimento.id)).to be true
+  end
+
   it 'não mostra documentos nem arquivos de outra pessoa', :aggregate_failures do
     documento = FactoryBot.create(:documento)
 

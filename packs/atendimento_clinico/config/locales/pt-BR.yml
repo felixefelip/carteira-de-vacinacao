@@ -4,6 +4,8 @@ pt-BR:
       success: Atendimento cadastrado com sucesso.
     update:
       success: Atendimento atualizado com sucesso.
+    destroy:
+      success: Atendimento excluído com sucesso.
   documentos:
     create:
       success: Documento adicionado com sucesso.

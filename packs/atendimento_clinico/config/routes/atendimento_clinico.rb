@@ -1,4 +1,4 @@
-resources :atendimentos, except: :destroy do
+resources :atendimentos do
   resources :prescricoes, except: %i[index show destroy]
 end
 resources :prescricoes, only: :index

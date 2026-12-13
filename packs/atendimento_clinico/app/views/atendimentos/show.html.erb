@@ -11,6 +11,8 @@
   <div class="flex flex-wrap gap-2">
     <%= link_to 'Editar atendimento', edit_atendimento_path(@atendimento), class: "btn-secondary" %>
     <%= link_to 'Nova prescrição', new_atendimento_prescricao_path(@atendimento), class: "btn-primary" %>
+    <%= button_to 'Excluir', atendimento_path(@atendimento), method: :delete, class: "btn-danger",
+                  form: { data: { turbo_confirm: 'Excluir este atendimento e suas prescrições? Os documentos são mantidos.' } } %>
   </div>
 </div>
 

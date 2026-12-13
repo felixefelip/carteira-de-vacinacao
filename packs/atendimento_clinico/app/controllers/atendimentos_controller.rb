@@ -1,7 +1,7 @@
 class AtendimentosController < ApplicationController
   include CarregaCadastrosClinicos
 
-  before_action :set_atendimento, only: %i[show edit update]
+  before_action :set_atendimento, only: %i[show edit update destroy]
   before_action :carregar_cadastros_clinicos, only: %i[index new edit create update]
 
   def index
@@ -37,6 +37,11 @@ class AtendimentosController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    @atendimento.destroy!
+    redirect_to atendimentos_path, notice: t('.success'), status: :see_other
   end
 
   private
