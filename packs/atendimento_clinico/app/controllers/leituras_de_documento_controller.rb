@@ -12,7 +12,6 @@ class LeiturasDeDocumentoController < ApplicationController
   end
 
   def create
-    return redirect_to @documento, alert: t('.indisponivel') unless LeitorDeDocumentos.configurado?
     return redirect_to @documento, alert: t('.sem_autorizacao') unless autorizar_leitura
 
     leitura = @documento.leitura_atual

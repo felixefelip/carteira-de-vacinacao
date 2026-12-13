@@ -8,10 +8,6 @@ class LeitorDeDocumentos
     Rails.application.credentials.dig(:anthropic, :api_key).presence || ENV['ANTHROPIC_API_KEY'].presence
   end
 
-  def self.configurado?
-    chave_de_api.present?
-  end
-
   def initialize(cliente: nil)
     @cliente = cliente || Anthropic::Client.new(api_key: self.class.chave_de_api)
   end

@@ -11,7 +11,7 @@ describe 'Lendo documentos com IA', type: :feature do
 
   before do
     FactoryBot.create(:especialidade, nome: 'Cardiologia')
-    allow(LeitorDeDocumentos).to receive_messages(configurado?: true, new: leitor)
+    allow(LeitorDeDocumentos).to receive(:new).and_return(leitor)
     visit new_user_session_path
     fill_in 'E-mail', with: user.email
     fill_in 'Senha', with: '123456'

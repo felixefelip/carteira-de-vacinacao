@@ -37,7 +37,7 @@ vez a conta autoriza o envio, e a data fica em `users.leitura_por_ia_autorizada_
   "Cadastrar novo" quando não há um único cadastro correspondente.
 - Nada é gravado antes da revisão. Ao salvar, `RevisaoDeLeitura::Aplicacao` atualiza o documento e, se
   for receita, usa ou cria a consulta e registra as prescrições, tudo numa transação.
-- A chave vem de `credentials.anthropic.api_key` ou de `ANTHROPIC_API_KEY`. Sem chave, o botão não aparece.
+- A chave vem de `credentials.anthropic.api_key` ou de `ANTHROPIC_API_KEY`.
 
 ## Cadastros por conta
 

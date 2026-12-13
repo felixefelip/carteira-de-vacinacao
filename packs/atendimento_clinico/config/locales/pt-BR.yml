@@ -18,7 +18,6 @@ pt-BR:
       success: Documento excluído com sucesso.
   leituras_de_documento:
     create:
-      indisponivel: A leitura por IA não está configurada neste ambiente.
       sem_autorizacao: Para ler com IA, autorize o envio dos arquivos.
     update:
       success: Leitura revisada e salva.
