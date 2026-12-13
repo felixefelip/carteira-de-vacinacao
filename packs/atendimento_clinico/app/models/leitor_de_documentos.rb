@@ -1,5 +1,5 @@
 class LeitorDeDocumentos
-  MODELO = :'claude-opus-5-5'
+  MODELO = :'claude-sonnet-5-5'
   TAMANHO_MAXIMO_EM_BASE64 = 10.megabytes
 
   class LeituraImpossivel < StandardError; end

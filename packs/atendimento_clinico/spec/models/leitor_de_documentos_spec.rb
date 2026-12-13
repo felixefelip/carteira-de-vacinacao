@@ -11,7 +11,7 @@ describe LeitorDeDocumentos do
 
   def responde_com(stop_reason: :end_turn, texto: dados.to_json)
     resposta = double(
-      stop_reason:, model: :'claude-opus-5-5', usage: double(input_tokens: 100, output_tokens: 20),
+      stop_reason:, model: :'claude-sonnet-5-5', usage: double(input_tokens: 100, output_tokens: 20),
       content: [double(type: :thinking), double(type: :text, text: texto)]
     )
     allow(mensagens).to receive(:create) do |**parametros|
@@ -25,8 +25,8 @@ describe LeitorDeDocumentos do
 
     resultado = leitor.ler(documento, especialidades: %w[Cardiologia Pediatria])
 
-    expect(resultado).to eq(dados:, modelo: 'claude-opus-5-5', uso: { entrada: 100, saida: 20 })
-    expect(enviado[:model]).to eq(:'claude-opus-5-5')
+    expect(resultado).to eq(dados:, modelo: 'claude-sonnet-5-5', uso: { entrada: 100, saida: 20 })
+    expect(enviado[:model]).to eq(:'claude-sonnet-5-5')
     expect(enviado.dig(:output_config, :format, :schema)).to eq(LeitorDeDocumentos::Esquema::DOCUMENTO)
     blocos = enviado[:messages].first[:content]
     expect(blocos).to include(a_hash_including(type: 'document',

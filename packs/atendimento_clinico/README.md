@@ -28,7 +28,7 @@ ativa. Não use `rails_blob_path` para documentos: o link assinado abre sem logi
 ## Leitura de documentos por IA
 
 Na página de um documento, "Ler com IA" envia os arquivos para o Claude (`LeitorDeDocumentos`,
-modelo `claude-opus-5-5`, saída estruturada pelo esquema em `LeitorDeDocumentos::Esquema`). Na primeira
+modelo `claude-sonnet-5-5`, saída estruturada pelo esquema em `LeitorDeDocumentos::Esquema`). Na primeira
 vez a conta autoriza o envio, e a data fica em `users.leitura_por_ia_autorizada_em`.
 
 - A leitura roda em `LerDocumentoJob` (Solid Queue em produção) e fica em `leituras_de_documento`.

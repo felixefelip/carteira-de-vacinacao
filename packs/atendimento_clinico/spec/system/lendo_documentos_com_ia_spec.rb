@@ -7,7 +7,7 @@ describe 'Lendo documentos com IA', type: :feature do
   let(:user) { FactoryBot.create(:user) }
   let(:documento) { FactoryBot.create(:documento, pessoa: user.pessoa_titular, tipo: :receita) }
   let(:dados) { FactoryBot.attributes_for(:leitura_de_documento, :aguardando_revisao)[:dados] }
-  let(:leitor) { instance_double(LeitorDeDocumentos, ler: { dados:, modelo: 'claude-opus-5-5', uso: {} }) }
+  let(:leitor) { instance_double(LeitorDeDocumentos, ler: { dados:, modelo: 'claude-sonnet-5-5', uso: {} }) }
 
   before do
     FactoryBot.create(:especialidade, nome: 'Cardiologia')
