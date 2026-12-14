@@ -14,18 +14,17 @@ class RevisaoDeLeitura
   attribute :especialidade_id, :string
   attribute :estabelecimento_id, :string
   attribute :estabelecimento_nome, :string
-  attribute :consulta_id, :string
-  attribute :consulta_motivo, :string
-  attribute :consulta_data, :date
-  attribute :agendamento_id, :string
+  attribute :atendimento_id, :string
+  attribute :atendimento_motivo, :string
+  attribute :atendimento_data, :date
 
   attr_reader :leitura, :itens, :agendamentos
 
   validates :tipo, inclusion: { in: Documento.tipos.keys }, allow_blank: true
   validates :profissional_nome, presence: true, if: -> { profissional_id == NOVO }
   validates :estabelecimento_nome, presence: true, if: -> { estabelecimento_id == NOVO }
-  validates :consulta_id, presence: true, if: :receita?
-  validates :consulta_motivo, :consulta_data, presence: true, if: -> { receita? && consulta_id == NOVO }
+  validates :atendimento_id, presence: true, if: :receita?
+  validates :atendimento_motivo, :atendimento_data, presence: true, if: -> { receita? && atendimento_id == NOVO }
   validate :itens_precisam_ser_validos, if: :receita?
   validate :agendamentos_precisam_ser_validos, if: :agendamento?
 

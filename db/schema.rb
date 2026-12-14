@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,7 +42,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "agendamentos", force: :cascade do |t|
+  create_table "atendimentos", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "duracao_minutos"
     t.bigint "especialidade_id"
@@ -50,17 +50,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.datetime "inicio_em", null: false
     t.string "motivo", null: false
     t.text "observacoes"
+    t.text "orientacoes"
     t.date "pago_em"
     t.bigint "pessoa_id", null: false
     t.bigint "profissional_id"
+    t.text "resumo"
     t.string "status", default: "agendado", null: false
+    t.string "tipo"
     t.datetime "updated_at", null: false
     t.decimal "valor", precision: 10, scale: 2
-    t.index ["especialidade_id"], name: "index_agendamentos_on_especialidade_id"
-    t.index ["estabelecimento_id"], name: "index_agendamentos_on_estabelecimento_id"
-    t.index ["pessoa_id", "inicio_em"], name: "index_agendamentos_on_pessoa_id_and_inicio_em"
-    t.index ["pessoa_id"], name: "index_agendamentos_on_pessoa_id"
-    t.index ["profissional_id"], name: "index_agendamentos_on_profissional_id"
+    t.index ["especialidade_id"], name: "index_atendimentos_on_especialidade_id"
+    t.index ["estabelecimento_id"], name: "index_atendimentos_on_estabelecimento_id"
+    t.index ["pessoa_id", "inicio_em"], name: "index_atendimentos_on_pessoa_id_and_inicio_em"
+    t.index ["profissional_id"], name: "index_atendimentos_on_profissional_id"
   end
 
   create_table "cadernetas", force: :cascade do |t|
@@ -70,32 +72,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["pessoa_id"], name: "index_cadernetas_on_pessoa_id"
   end
 
-  create_table "consultas", force: :cascade do |t|
-    t.bigint "agendamento_id"
-    t.datetime "created_at", null: false
-    t.bigint "especialidade_id"
-    t.bigint "estabelecimento_id"
-    t.string "motivo", null: false
-    t.text "orientacoes"
-    t.bigint "pessoa_id", null: false
-    t.bigint "profissional_id"
-    t.datetime "realizada_em", null: false
-    t.text "resumo"
-    t.datetime "updated_at", null: false
-    t.index ["agendamento_id"], name: "index_consultas_on_agendamento_id", unique: true
-    t.index ["especialidade_id"], name: "index_consultas_on_especialidade_id"
-    t.index ["estabelecimento_id"], name: "index_consultas_on_estabelecimento_id"
-    t.index ["pessoa_id", "realizada_em"], name: "index_consultas_on_pessoa_id_and_realizada_em"
-    t.index ["profissional_id"], name: "index_consultas_on_profissional_id"
-  end
-
-  create_table "documento_agendamentos", force: :cascade do |t|
-    t.bigint "agendamento_id", null: false
+  create_table "documento_atendimentos", force: :cascade do |t|
+    t.bigint "atendimento_id", null: false
     t.datetime "created_at", null: false
     t.bigint "documento_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["agendamento_id"], name: "index_documento_agendamentos_on_agendamento_id"
-    t.index ["documento_id", "agendamento_id"], name: "idx_on_documento_id_agendamento_id_37d648c115", unique: true
+    t.index ["atendimento_id"], name: "index_documento_atendimentos_on_atendimento_id"
+    t.index ["documento_id", "atendimento_id"], name: "index_documento_atendimentos_unicos", unique: true
   end
 
   create_table "documento_paginas", force: :cascade do |t|
@@ -107,7 +90,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   end
 
   create_table "documentos", force: :cascade do |t|
-    t.bigint "consulta_id"
     t.datetime "created_at", null: false
     t.date "emitido_em"
     t.bigint "especialidade_id"
@@ -117,7 +99,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.bigint "profissional_id"
     t.string "tipo"
     t.datetime "updated_at", null: false
-    t.index ["consulta_id"], name: "index_documentos_on_consulta_id"
     t.index ["especialidade_id"], name: "index_documentos_on_especialidade_id"
     t.index ["estabelecimento_id"], name: "index_documentos_on_estabelecimento_id"
     t.index ["pessoa_id", "emitido_em"], name: "index_documentos_on_pessoa_id_and_emitido_em"
@@ -219,7 +200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   end
 
   create_table "prescricoes", force: :cascade do |t|
-    t.bigint "consulta_id", null: false
+    t.bigint "atendimento_id", null: false
     t.datetime "created_at", null: false
     t.bigint "documento_id"
     t.date "inicio_em", null: false
@@ -229,8 +210,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.date "termino_em"
     t.datetime "updated_at", null: false
     t.string "via_administracao"
-    t.index ["consulta_id", "inicio_em"], name: "index_prescricoes_on_consulta_id_and_inicio_em"
-    t.index ["consulta_id"], name: "index_prescricoes_on_consulta_id"
+    t.index ["atendimento_id", "inicio_em"], name: "index_prescricoes_on_atendimento_id_and_inicio_em"
+    t.index ["atendimento_id"], name: "index_prescricoes_on_atendimento_id"
     t.index ["documento_id"], name: "index_prescricoes_on_documento_id"
     t.index ["medicamento_id"], name: "index_prescricoes_on_medicamento_id"
   end
@@ -438,20 +419,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "agendamentos", "especialidades"
-  add_foreign_key "agendamentos", "estabelecimentos"
-  add_foreign_key "agendamentos", "pessoas", on_delete: :cascade
-  add_foreign_key "agendamentos", "profissionais"
+  add_foreign_key "atendimentos", "especialidades"
+  add_foreign_key "atendimentos", "estabelecimentos"
+  add_foreign_key "atendimentos", "pessoas", on_delete: :cascade
+  add_foreign_key "atendimentos", "profissionais"
   add_foreign_key "cadernetas", "pessoas"
-  add_foreign_key "consultas", "agendamentos"
-  add_foreign_key "consultas", "especialidades"
-  add_foreign_key "consultas", "estabelecimentos"
-  add_foreign_key "consultas", "pessoas", on_delete: :cascade
-  add_foreign_key "consultas", "profissionais"
-  add_foreign_key "documento_agendamentos", "agendamentos", on_delete: :cascade
-  add_foreign_key "documento_agendamentos", "documentos", on_delete: :cascade
+  add_foreign_key "documento_atendimentos", "atendimentos", on_delete: :cascade
+  add_foreign_key "documento_atendimentos", "documentos", on_delete: :cascade
   add_foreign_key "documento_paginas", "documentos", on_delete: :cascade
-  add_foreign_key "documentos", "consultas", on_delete: :nullify
   add_foreign_key "documentos", "especialidades"
   add_foreign_key "documentos", "estabelecimentos"
   add_foreign_key "documentos", "pessoas", on_delete: :cascade
@@ -463,7 +438,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   add_foreign_key "leituras_de_documento", "documentos", on_delete: :cascade
   add_foreign_key "medicamentos", "users", on_delete: :cascade
   add_foreign_key "pessoas", "users"
-  add_foreign_key "prescricoes", "consultas", on_delete: :cascade
+  add_foreign_key "prescricoes", "atendimentos", on_delete: :cascade
   add_foreign_key "prescricoes", "documentos", on_delete: :nullify
   add_foreign_key "prescricoes", "medicamentos"
   add_foreign_key "profissionais", "especialidades"

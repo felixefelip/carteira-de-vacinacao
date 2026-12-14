@@ -9,18 +9,17 @@ class DocumentosController < ApplicationController
     @filtros = filtros_params
     @filtros_ativos = @filtros.to_h.values.any?(&:present?)
     @documentos = FiltroDeDocumentos.new(
-      documentos_da_pessoa.includes(:paginas, :consulta, :agendamentos), @filtros
+      documentos_da_pessoa.includes(:paginas, :atendimentos), @filtros
     ).resultado.recentes
   end
 
   def show
-    @prescricoes = @documento.prescricoes.includes(:medicamento, :consulta).order(inicio_em: :desc)
+    @prescricoes = @documento.prescricoes.includes(:medicamento, :atendimento).order(inicio_em: :desc)
   end
 
   def new
     @documento = documentos_da_pessoa.build(tipo: Documento.tipos[params[:tipo]])
-    vincular_consulta if params[:consulta_id].present?
-    vincular_agendamento if params[:agendamento_id].present?
+    vincular_atendimento if params[:atendimento_id].present?
   end
 
   def edit; end
@@ -59,36 +58,26 @@ class DocumentosController < ApplicationController
   end
 
   def carregar_atendimentos
-    @consultas = Consulta.where(pessoa_id: Current.pessoa.id).order(realizada_em: :desc)
-    @agendamentos = Agendamento.where(pessoa_id: Current.pessoa.id).order(inicio_em: :desc)
+    @atendimentos = Atendimento.da_pessoa(Current.pessoa).order(inicio_em: :desc)
   end
 
-  def vincular_consulta
-    consulta = @consultas.find(params.expect(:consulta_id))
+  def vincular_atendimento
+    atendimento = @atendimentos.find(params.expect(:atendimento_id))
     @documento.assign_attributes(
-      consulta:, emitido_em: consulta.realizada_em.to_date, **cadastros_do_atendimento(consulta),
-    )
-  end
-
-  def vincular_agendamento
-    agendamento = @agendamentos.find(params.expect(:agendamento_id))
-    @documento.assign_attributes(agendamentos: [agendamento], **cadastros_do_atendimento(agendamento))
-  end
-
-  def cadastros_do_atendimento(atendimento)
-    {
+      atendimentos: [atendimento],
+      emitido_em: (atendimento.inicio_em.to_date if atendimento.realizado?),
       profissional: atendimento.profissional,
       especialidade: atendimento.especialidade,
       estabelecimento: atendimento.estabelecimento,
-    }
+    )
   end
 
   def documento_params
     params.expect(
       documento: [
-        :tipo, :emitido_em, :consulta_id, :profissional_id, :especialidade_id,
+        :tipo, :emitido_em, :profissional_id, :especialidade_id,
         :estabelecimento_id, :observacoes,
-        { arquivos: [], agendamento_ids: [], paginas_attributes: [%i[id posicao _destroy]] }
+        { arquivos: [], atendimento_ids: [], paginas_attributes: [%i[id posicao _destroy]] }
       ],
     )
   end

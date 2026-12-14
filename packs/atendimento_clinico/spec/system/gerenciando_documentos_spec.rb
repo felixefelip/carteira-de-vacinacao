@@ -15,12 +15,12 @@ describe 'Gerenciando documentos', type: :feature do
   it 'envia uma receita com frente e verso e registra seus medicamentos', :aggregate_failures do
     FactoryBot.create(:medicamento, user:, nome: 'Losartana', principio_ativo: nil, apresentacao: nil)
     FactoryBot.create(
-      :consulta, pessoa:, motivo: 'Pressão alta', profissional: cardiologista,
-                 realizada_em: Time.zone.local(2026, 9, 10, 9)
+      :atendimento, :realizado, pessoa:, motivo: 'Pressão alta', profissional: cardiologista,
+                                inicio_em: Time.zone.local(2026, 9, 10, 9)
     )
 
-    click_link 'Consultas'
-    click_link 'Ver consulta'
+    click_link 'Atendimentos'
+    click_link 'Pressão alta'
     click_link 'Adicionar receita'
 
     expect(page).to have_select('Tipo', selected: 'Receita')
@@ -100,20 +100,20 @@ describe 'Gerenciando documentos', type: :feature do
     expect(page).to have_content 'Nenhum documento adicionado para esta pessoa.'
   end
 
-  it 'abre a página do agendamento vinculado ao documento', :aggregate_failures do
-    agendamento = FactoryBot.create(
-      :agendamento, pessoa:, motivo: 'Consulta de Cardiologia', status: :planejado, profissional: cardiologista,
+  it 'abre a página do atendimento vinculado ao documento', :aggregate_failures do
+    atendimento = FactoryBot.create(
+      :atendimento, pessoa:, motivo: 'Consulta de Cardiologia', profissional: cardiologista,
                     inicio_em: Time.zone.local(2026, 12, 20, 9, 30)
     )
-    FactoryBot.create(:documento, pessoa:, tipo: :agendamento, agendamentos: [agendamento])
+    FactoryBot.create(:documento, pessoa:, tipo: :agendamento, atendimentos: [atendimento])
 
     visit documentos_path
     click_link 'Consulta de Cardiologia'
 
-    expect(page).to have_current_path(agendamento_path(agendamento))
-    expect(page).to have_content('20 de dezembro de 2026, 09:30').and have_content('Planejado')
+    expect(page).to have_current_path(atendimento_path(atendimento))
+    expect(page).to have_content('20 de dezembro de 2026, 09:30').and have_content('Agendado')
     expect(page).to have_content('Dra. Ana').and have_link('Agendamento')
-    expect(page).to have_link('Editar agendamento').and have_link('Registrar consulta')
+    expect(page).to have_link('Editar atendimento')
   end
 
   def arquivos(*nomes)

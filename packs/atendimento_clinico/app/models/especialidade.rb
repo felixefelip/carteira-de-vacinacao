@@ -11,8 +11,7 @@
 class Especialidade < ApplicationRecord
   has_one :user_especialidade, dependent: :destroy, inverse_of: :especialidade
   has_many :profissionais, dependent: :restrict_with_exception
-  has_many :agendamentos, dependent: :restrict_with_exception
-  has_many :consultas, dependent: :restrict_with_exception
+  has_many :atendimentos, dependent: :restrict_with_exception
   has_many :documentos, dependent: :restrict_with_exception
 
   normalizes :nome, with: ->(nome) { nome.squish }

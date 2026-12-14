@@ -12,7 +12,7 @@ class RevisaoDeLeitura
         tipo: documento.tipo || extracao.tipo_identificado,
         emitido_em: data_lida,
         observacoes: documento.observacoes.presence || extracao.observacoes,
-        **atributos_do_profissional, **atributos_do_estabelecimento, **atributos_da_consulta
+        **atributos_do_profissional, **atributos_do_estabelecimento, **atributos_do_atendimento
       }
     end
 
@@ -58,13 +58,12 @@ class RevisaoDeLeitura
       { estabelecimento_id: id_ou_novo(estabelecimento, nome), estabelecimento_nome: nome }
     end
 
-    def atributos_da_consulta
+    def atributos_do_atendimento
       return {} unless receita?
 
       {
-        consulta_id: consulta_sugerida&.id&.to_s || NOVO,
-        consulta_motivo: motivo_da_consulta, consulta_data: data_lida,
-        agendamento_id: agendamentos_do_dia.first&.id&.to_s
+        atendimento_id: atendimento_sugerido&.id&.to_s || NOVO,
+        atendimento_motivo: motivo_da_consulta, atendimento_data: data_lida
       }
     end
 
@@ -72,8 +71,8 @@ class RevisaoDeLeitura
       documento.tipo_receita? || extracao.tipo_identificado == 'receita'
     end
 
-    def consulta_sugerida
-      documento.consulta || consultas_do_dia.first
+    def atendimento_sugerido
+      documento.atendimentos.min_by(&:inicio_em) || atendimentos_do_dia.first
     end
 
     def data_lida
@@ -85,17 +84,11 @@ class RevisaoDeLeitura
       especialidade.present? ? "Consulta de #{especialidade}" : 'Consulta'
     end
 
-    def consultas_do_dia
-      return Consulta.none if data_lida.blank?
+    def atendimentos_do_dia
+      return Atendimento.none if data_lida.blank?
 
-      Consulta.where(pessoa: documento.pessoa, realizada_em: data_lida.all_day).order(:realizada_em)
-    end
-
-    def agendamentos_do_dia
-      return Agendamento.none if data_lida.blank?
-
-      Agendamento.where(pessoa: documento.pessoa, inicio_em: data_lida.all_day).where.missing(:consulta)
-        .where.not(status: :cancelado).order(:inicio_em)
+      Atendimento.da_pessoa(documento.pessoa).ativos.where(inicio_em: data_lida.all_day)
+        .in_order_of(:status, %w[realizado agendado planejado]).order(:inicio_em)
     end
 
     def item_para(lido)

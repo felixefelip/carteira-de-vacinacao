@@ -7,8 +7,8 @@ class RevisaoDeLeitura
       @user = documento.pessoa.user
     end
 
-    def agendamentos
-      documento.agendamentos.to_a | revisao.agendamentos.select(&:incluir).map { |lido| resolver(lido) }
+    def atendimentos
+      revisao.agendamentos.select(&:incluir).map { |lido| resolver(lido) }
     end
 
     private
@@ -16,10 +16,11 @@ class RevisaoDeLeitura
     attr_reader :revisao, :cadastros, :documento, :user
 
     def resolver(lido)
-      return Agendamento.where(pessoa: documento.pessoa).find(lido.vinculado_id) unless lido.vinculado_id == NOVO
+      return Atendimento.da_pessoa(documento.pessoa).find(lido.vinculado_id) unless lido.vinculado_id == NOVO
 
-      Agendamento.create!(
+      Atendimento.create!(
         pessoa: documento.pessoa, motivo: lido.motivo, inicio_em: lido.inicio_em, status: lido.status,
+        tipo: lido.tipo.presence,
         **cadastros_de(lido)
       )
     end

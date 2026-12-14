@@ -8,20 +8,21 @@ class RevisaoDeLeitura
 
     def aplicar!
       cadastros = resolver_cadastros
-      consulta = revisao.receita? ? resolver_consulta(cadastros) : documento.consulta
+      atendimento = resolver_atendimento(cadastros) if revisao.receita?
 
-      documento.update!(**campos_do_documento, consulta:, agendamentos: agendamentos_com(cadastros), **cadastros)
-      registrar_prescricoes(consulta) if revisao.receita?
+      documento.update!(**campos_do_documento, atendimentos: atendimentos_com(cadastros, atendimento), **cadastros)
+      registrar_prescricoes(atendimento) if revisao.receita?
     end
 
     private
 
     attr_reader :revisao, :documento, :user
 
-    def agendamentos_com(cadastros)
-      return documento.agendamentos.to_a unless revisao.agendamento?
+    def atendimentos_com(cadastros, atendimento_da_receita)
+      atendimentos = documento.atendimentos.to_a | [atendimento_da_receita].compact
+      return atendimentos unless revisao.agendamento?
 
-      AplicacaoDeAgendamentos.new(revisao, cadastros).agendamentos
+      atendimentos | AplicacaoDeAgendamentos.new(revisao, cadastros).atendimentos
     end
 
     def campos_do_documento
@@ -68,29 +69,25 @@ class RevisaoDeLeitura
       end
     end
 
-    def resolver_consulta(cadastros)
-      return Consulta.where(pessoa: documento.pessoa).find(revisao.consulta_id) unless revisao.consulta_id == NOVO
+    def resolver_atendimento(cadastros)
+      return marcar_como_realizado(revisao.atendimento_id) unless revisao.atendimento_id == NOVO
 
-      Consulta.create!(
-        pessoa: documento.pessoa, motivo: revisao.consulta_motivo, realizada_em: data_da_consulta,
-        agendamento: agendamento_livre, **cadastros
+      Atendimento.create!(
+        pessoa: documento.pessoa, tipo: :consulta, status: :realizado, motivo: revisao.atendimento_motivo,
+        inicio_em: revisao.atendimento_data.in_time_zone, **cadastros
       )
     end
 
-    def data_da_consulta
-      revisao.consulta_data.in_time_zone
+    def marcar_como_realizado(id)
+      atendimento = Atendimento.da_pessoa(documento.pessoa).find(id)
+      atendimento.realizado! unless atendimento.realizado?
+      atendimento
     end
 
-    def agendamento_livre
-      return if revisao.agendamento_id.blank?
-
-      Agendamento.where(pessoa: documento.pessoa).where.missing(:consulta).find(revisao.agendamento_id)
-    end
-
-    def registrar_prescricoes(consulta)
+    def registrar_prescricoes(atendimento)
       revisao.itens.select(&:incluir).each do |item|
         Prescricao.create!(
-          consulta:, documento:, medicamento: resolver_medicamento(item),
+          atendimento:, documento:, medicamento: resolver_medicamento(item),
           **item.attributes.slice(*%w[posologia via_administracao inicio_em termino_em orientacoes]).symbolize_keys
         )
       end

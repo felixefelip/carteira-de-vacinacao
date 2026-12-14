@@ -1,5 +1,5 @@
 <%= form_with(model: medicamento) do |form| %>
-  <%= hidden_field_tag :consulta_id, @consulta.id if @consulta.present? %>
+  <%= hidden_field_tag :atendimento_id, @atendimento.id if @atendimento.present? %>
   <%= hidden_field_tag :documento_id, params[:documento_id] if params[:documento_id].present? %>
 
   <% if medicamento.errors.any? %>
@@ -31,7 +31,7 @@
 
   <div class="form-actions">
     <%= form.submit class: "btn-primary" %>
-    <%= link_to 'Voltar', @consulta.present? ? consulta_path(@consulta) : medicamentos_path,
+    <%= link_to 'Voltar', @atendimento.present? ? atendimento_path(@atendimento) : medicamentos_path,
                 class: "link-muted text-sm" %>
   </div>
 <% end %>

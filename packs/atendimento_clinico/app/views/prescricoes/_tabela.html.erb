@@ -7,7 +7,7 @@
         <th scope="col">Período</th>
         <th scope="col">Situação</th>
         <% if contexto == :tratamentos %>
-          <th scope="col">Consulta</th>
+          <th scope="col">Atendimento</th>
         <% end %>
         <th scope="col"><span class="sr-only">Ações</span></th>
       </tr>
@@ -47,13 +47,13 @@
           </td>
           <% if contexto == :tratamentos %>
             <td>
-              <%= link_to prescricao.consulta.motivo, consulta_path(prescricao.consulta), class: "link" %>
-              <span class="meta"><%= l prescricao.consulta.realizada_em, format: :short %></span>
+              <%= link_to prescricao.atendimento.motivo, atendimento_path(prescricao.atendimento), class: "link" %>
+              <span class="meta"><%= l prescricao.atendimento.inicio_em, format: :short %></span>
             </td>
           <% end %>
           <td>
             <div class="flex justify-end">
-              <%= link_to 'Editar', edit_consulta_prescricao_path(prescricao.consulta, prescricao), class: "btn-secondary btn-sm" %>
+              <%= link_to 'Editar', edit_atendimento_prescricao_path(prescricao.atendimento, prescricao), class: "btn-secondary btn-sm" %>
             </div>
           </td>
         </tr>

@@ -4,8 +4,8 @@ FactoryBot.define do
     tipo { :receita }
     paginas { [association(:documento_pagina, documento: instance)] }
 
-    trait :com_consulta do
-      consulta { association :consulta, pessoa: }
+    trait :com_atendimento do
+      atendimentos { [association(:atendimento, :realizado, pessoa:)] }
     end
   end
 

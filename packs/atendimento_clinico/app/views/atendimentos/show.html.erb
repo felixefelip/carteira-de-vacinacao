@@ -1,0 +1,123 @@
+<div class="page-header flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="mb-1 text-sm text-slate-500"><%= l @atendimento.inicio_em, format: :short %></p>
+    <h1 class="page-title"><%= @atendimento.motivo %></h1>
+    <p class="page-subtitle">
+      <%= @atendimento.tipo ? rotulo_do_tipo_de_atendimento(@atendimento.tipo) : 'Atendimento' %> de <%= Current.pessoa.nome %>.
+      <span class="<%= classe_do_status_do_atendimento(@atendimento) %> ml-1"><%= rotulo_do_status_do_atendimento(@atendimento.status) %></span>
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <%= link_to 'Editar atendimento', edit_atendimento_path(@atendimento), class: "btn-secondary" %>
+    <%= link_to 'Nova prescrição', new_atendimento_prescricao_path(@atendimento), class: "btn-primary" %>
+    <%= button_to 'Excluir', atendimento_path(@atendimento), method: :delete, class: "btn-danger",
+                  form: { data: { turbo_confirm: 'Excluir este atendimento e suas prescrições? Os documentos são mantidos.' } } %>
+  </div>
+</div>
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+  <div class="space-y-8">
+    <section class="card-padded" aria-labelledby="dados-do-atendimento">
+      <h2 id="dados-do-atendimento" class="mb-5 text-lg font-semibold text-brand-900">Atendimento</h2>
+
+      <dl class="grid gap-5 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-slate-500">Data e horário</dt>
+          <dd class="mt-0.5 text-slate-800"><%= l @atendimento.inicio_em, format: :long %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">Duração</dt>
+          <dd class="mt-0.5 text-slate-800">
+            <%= @atendimento.duracao_minutos.present? ? "#{@atendimento.duracao_minutos} minutos" : 'Não informada' %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">Valor</dt>
+          <dd class="mt-0.5 text-slate-800">
+            <%= @atendimento.valor.present? ? number_to_currency(@atendimento.valor) : 'Não informado' %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">Pagamento</dt>
+          <dd class="mt-0.5 text-slate-800">
+            <%= @atendimento.pago? ? "Pago em #{l @atendimento.pago_em}" : 'Não pago' %>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-6 border-t border-paper-line pt-5">
+        <h3 class="mb-1 text-sm font-semibold text-slate-700">Observações</h3>
+        <p class="whitespace-pre-line text-sm leading-6 text-slate-700"><%= @atendimento.observacoes.presence || 'Nenhuma observação registrada.' %></p>
+      </div>
+    </section>
+
+    <section class="card-padded" aria-labelledby="registro-clinico">
+      <h2 id="registro-clinico" class="mb-5 text-lg font-semibold text-brand-900">Registro clínico</h2>
+
+      <div class="space-y-6">
+        <div>
+          <h3 class="mb-1 text-sm font-semibold text-slate-700">Resumo</h3>
+          <p class="whitespace-pre-line text-sm leading-6 text-slate-700"><%= @atendimento.resumo.presence || 'Nenhum resumo clínico registrado.' %></p>
+        </div>
+
+        <div class="border-t border-paper-line pt-5">
+          <h3 class="mb-1 text-sm font-semibold text-slate-700">Orientações</h3>
+          <p class="whitespace-pre-line text-sm leading-6 text-slate-700"><%= @atendimento.orientacoes.presence || 'Nenhuma orientação registrada.' %></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="card-padded self-start" aria-label="Detalhes do atendimento">
+    <h2 class="mb-4 text-sm font-semibold text-brand-900">Detalhes do atendimento</h2>
+
+    <dl class="space-y-4 text-sm">
+      <div>
+        <dt class="text-xs text-slate-500">Especialidade</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @atendimento.especialidade&.nome || 'Não informada' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Profissional</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @atendimento.profissional&.nome || 'Não informado' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Estabelecimento</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @atendimento.estabelecimento&.nome || 'Não informado' %></dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 border-t border-paper-line pt-5">
+      <h2 class="mb-3 text-sm font-semibold text-brand-900">Documentos</h2>
+      <% if @atendimento.documentos.any? %>
+        <ul class="space-y-2 text-sm">
+          <% @atendimento.documentos.each do |documento| %>
+            <li><%= link_to identificacao_do_documento(documento), documento_path(documento), class: "link" %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-sm text-slate-500">Nenhum documento vinculado.</p>
+      <% end %>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <%= link_to 'Adicionar receita', new_documento_path(atendimento_id: @atendimento, tipo: :receita), class: "btn-secondary btn-sm" %>
+        <%= link_to 'Outro documento', new_documento_path(atendimento_id: @atendimento), class: "btn-secondary btn-sm" %>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<section class="mt-10" aria-labelledby="prescricoes-do-atendimento">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-paper-line pb-3">
+    <div>
+      <h2 id="prescricoes-do-atendimento" class="text-lg font-semibold text-brand-900">Prescrições</h2>
+      <p class="mt-1 text-sm text-slate-500">Medicamentos e orientações definidos neste atendimento.</p>
+    </div>
+    <%= link_to 'Adicionar prescrição', new_atendimento_prescricao_path(@atendimento), class: "btn-secondary btn-sm" %>
+  </div>
+
+  <%= render 'prescricoes/tabela', prescricoes: @prescricoes, contexto: :atendimento %>
+</section>
+
+<div class="mt-6">
+  <%= link_to 'Voltar para atendimentos', atendimentos_path, class: "link-muted text-sm" %>
+</div>
